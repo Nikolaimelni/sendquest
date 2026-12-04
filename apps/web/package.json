@@ -1,0 +1,45 @@
+{
+  "name": "@sendquest/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite build && vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.1",
+    "@fontsource/oswald": "5.3.1",
+    "@hookform/resolvers": "7.0.12",
+    "@sendquest/shared": "workspace:*",
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-router": "1.171.0",
+    "lucide-react": "1.89.0",
+    "maplibre-gl": "6.21.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.93.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@babel/core": "8.1.5",
+    "@cloudflare/vite-plugin": "1.72.1",
+    "@playwright/test": "1.65.2",
+    "@rolldown/plugin-babel": "0.3.2",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "babel-plugin-react-compiler": "1.0.0",
+    "jsdom": "31.0.1",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.1"
+  }
+}
