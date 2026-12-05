@@ -8,6 +8,7 @@ import {
 } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef } from "react";
+import { DESKTOP } from "../hud/useMediaQuery.ts";
 import { mapStyle } from "./map-style.ts";
 
 // Vite's dependency pre-bundling moves MapLibre away from its worker, so point at it directly.
@@ -67,7 +68,7 @@ export function GameMap({ initialView, panelWidth, onReady, onMapClick }: Props)
         : {}),
     });
     map.touchZoomRotate.disableRotation();
-    const narrow = window.matchMedia("(max-width: 767px)").matches;
+    const narrow = !window.matchMedia(DESKTOP).matches;
     // Padding goes in before the first fit, or the frame is worked out for the full width.
     if (panelWidth && !narrow) map.setPadding({ left: panelWidth });
     if ("bounds" in initialView) {
