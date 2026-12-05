@@ -1,6 +1,7 @@
-// Mirrors the bindings declared in wrangler.jsonc.
+import type { Db } from "./db/client.ts";
+
 export type Bindings = {
   DB: D1Database;
 };
 
-export type AppEnv = { Bindings: Bindings };
+export type AppEnv = { Bindings: Bindings; Variables: { db: Db } };
