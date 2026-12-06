@@ -8,6 +8,7 @@ type Props = {
   status: QuestStatus;
   label: string;
   isSelected: boolean;
+  isDestination: boolean;
   onSelect: () => void;
 };
 
@@ -17,7 +18,14 @@ const BADGE = {
   locked: { Icon: Lock, className: "bg-ink-500 text-white" },
 } as const;
 
-export function QuestMarker({ category, status, label, isSelected, onSelect }: Props) {
+export function QuestMarker({
+  category,
+  status,
+  label,
+  isSelected,
+  isDestination,
+  onSelect,
+}: Props) {
   const Icon = CATEGORY_ICON[category];
   const badge = BADGE[status];
   return (
@@ -33,11 +41,11 @@ export function QuestMarker({ category, status, label, isSelected, onSelect }: P
         isSelected ? "scale-110" : "hover:scale-105"
       } ${status === "locked" ? "opacity-60" : ""}`}
     >
-      {isSelected && (
+      {(isSelected || isDestination) && (
         <svg
           aria-hidden
           viewBox="0 0 80 80"
-          className="absolute -left-[19px] -top-[17px] size-20 text-white motion-safe:animate-[spin_9s_linear_infinite]"
+          className={`absolute -left-[19px] -top-[17px] size-20 ${isDestination ? "text-pink-400" : "text-white"} motion-safe:animate-[spin_9s_linear_infinite]`}
         >
           <circle
             cx="40"
@@ -79,5 +87,14 @@ export function QuestMarker({ category, status, label, isSelected, onSelect }: P
         </span>
       )}
     </button>
+  );
+}
+
+export function PlayerDot() {
+  return (
+    <span aria-hidden className="relative block size-5">
+      <span className="absolute inset-0 rounded-full bg-sky-400/50 motion-safe:animate-ping" />
+      <span className="absolute inset-0.5 rounded-full border-[3px] border-white bg-sky-500 shadow" />
+    </span>
   );
 }

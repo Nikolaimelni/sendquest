@@ -1,4 +1,4 @@
-import type { LngLat } from "@sendquest/shared/geo";
+import { distanceMeters, type LngLat } from "@sendquest/shared/geo";
 import {
   type Category,
   type PackId,
@@ -24,11 +24,13 @@ import { useIsDesktop } from "../hud/useMediaQuery.ts";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { GameMap, viewOf, WORLD_VIEW } from "../map/GameMap.tsx";
 import { MapMarker } from "../map/MapMarker.tsx";
+import { WaypointLine } from "../map/WaypointLine.tsx";
 import { packQuery } from "../packs/queries.ts";
 import { HowToPanel, LetterPanel, ProgressPanel } from "./InfoPanels.tsx";
 import { QuestCard } from "./QuestCard.tsx";
-import { QuestMarker } from "./QuestMarker.tsx";
+import { PlayerDot, QuestMarker } from "./QuestMarker.tsx";
 import { QuestPanel } from "./QuestPanel.tsx";
+import { type GeoProblem, useGeolocation } from "./useGeolocation.ts";
 
 export type PlayTab = "pair" | "map" | "brief" | "progress";
 
@@ -57,8 +59,11 @@ function PlayView({ pack }: { pack: PackView }) {
   const search = useSearch({ from: "/play/$id" });
   const navigate = useNavigate({ from: "/play/$id" });
   const isDesktop = useIsDesktop();
+  const { geo, requestLocation } = useGeolocation();
 
   const [map, setMap] = useState<MapLibreMap | null>(null);
+  const [destinationId, setDestinationId] = useState<QuestId | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const tab: PlayTab = search.tab;
   const category: Category | null = search.cat ?? null;
@@ -66,7 +71,17 @@ function PlayView({ pack }: { pack: PackView }) {
   const visible = pack.quests.filter((q) => category === null || q.category === category);
   const selected = pack.quests.find((q) => q.id === search.q) ?? null;
   const selectedStatus = selected ? statuses.get(selected) : undefined;
+  const destination = pack.quests.find((q) => q.id === destinationId) ?? null;
   const present = new Set(pack.quests.map((q) => q.category));
+  const playerAt = geo.status === "ok" ? geo.position : null;
+
+  const showNotice = (message: string) => {
+    setNotice(message);
+    setTimeout(() => setNotice((current) => (current === message ? null : current)), 4500);
+  };
+
+  const showGeoProblem = (problem: GeoProblem) =>
+    showNotice(t(problem === "denied" ? "geo.denied" : "geo.unavailable"));
 
   const select = (questId: QuestId | null) => {
     void navigate({ search: (prev) => ({ ...prev, q: questId ?? undefined }), replace: true });
@@ -83,9 +98,26 @@ function PlayView({ pack }: { pack: PackView }) {
 
   const recenter = () => {
     if (!map) return;
+    if (playerAt) {
+      map.easeTo({ center: [playerAt.lng, playerAt.lat], zoom: 15.5, duration: 650 });
+      return;
+    }
     const view = viewOf(pack.quests, WORLD_VIEW);
     if ("bounds" in view) map.fitBounds(view.bounds, { padding: 120, maxZoom: 15.5 });
     else map.easeTo({ center: [view.center.lng, view.center.lat], zoom: view.zoom });
+  };
+
+  const locate = () =>
+    requestLocation({
+      onFix: (position) =>
+        map?.easeTo({ center: [position.lng, position.lat], zoom: 15.5, duration: 650 }),
+      onProblem: showGeoProblem,
+    });
+
+  const setDestination = () => {
+    if (!selected) return;
+    setDestinationId((current) => (current === selected.id ? null : selected.id));
+    if (geo.status !== "ok") requestLocation({ onProblem: showGeoProblem });
   };
 
   const exit = () => {
@@ -108,6 +140,13 @@ function PlayView({ pack }: { pack: PackView }) {
 
   const prompts: Prompt[] = [
     { id: "recenter", label: t("prompt.recenter"), keyLabel: "R", onPress: recenter },
+    {
+      id: "destination",
+      label: t("prompt.destination"),
+      keyLabel: "D",
+      onPress: setDestination,
+      disabled: !selected,
+    },
     { id: "exit", label: t("prompt.exit"), keyLabel: "Esc", onPress: exit },
   ];
 
@@ -127,7 +166,7 @@ function PlayView({ pack }: { pack: PackView }) {
       status={selectedStatus}
       fromName={pack.fromName}
       step={pack.sequential ? { n: position + 1, total: pack.quests.length } : null}
-      distanceMeters={null}
+      distanceMeters={playerAt ? distanceMeters(playerAt, at(selected)) : null}
     />
   );
 
@@ -136,7 +175,7 @@ function PlayView({ pack }: { pack: PackView }) {
       active={category}
       present={present}
       layout={layout}
-      onLocate={recenter}
+      onLocate={locate}
       onSelect={(cat) => void navigate({ search: (prev) => ({ ...prev, cat: cat ?? undefined }) })}
     />
   );
@@ -165,6 +204,14 @@ function PlayView({ pack }: { pack: PackView }) {
           />
           {map && (
             <>
+              {destination && playerAt && (
+                <WaypointLine map={map} from={playerAt} to={at(destination)} />
+              )}
+              {playerAt && (
+                <MapMarker map={map} at={playerAt} anchor="center" zIndex={0}>
+                  <PlayerDot />
+                </MapMarker>
+              )}
               {pack.quests.map((quest) => {
                 const status = statuses.get(quest) ?? "active";
                 const hidden = category !== null && quest.category !== category;
@@ -180,6 +227,7 @@ function PlayView({ pack }: { pack: PackView }) {
                       status={status}
                       label={quest.title}
                       isSelected={quest === selected}
+                      isDestination={quest.id === destinationId}
                       onSelect={() => select(quest.id)}
                     />
                   </MapMarker>
@@ -232,6 +280,15 @@ function PlayView({ pack }: { pack: PackView }) {
         {!isDesktop && card}
         {isDesktop && <ControlPrompts prompts={prompts} />}
       </div>
+
+      {notice && (
+        <p
+          role="alert"
+          className="absolute top-20 left-1/2 z-30 w-[min(90%,520px)] -translate-x-1/2 border-l-[3px] border-pink-400 bg-ink-900/95 px-4 py-3 text-white shadow-xl"
+        >
+          {notice}
+        </p>
+      )}
 
       {tab === "pair" && <LetterPanel pack={pack} />}
       {tab === "brief" && (
