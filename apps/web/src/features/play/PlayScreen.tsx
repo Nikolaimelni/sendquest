@@ -25,6 +25,8 @@ import { useI18n } from "../i18n/I18nProvider.tsx";
 import { GameMap, viewOf, WORLD_VIEW } from "../map/GameMap.tsx";
 import { MapMarker } from "../map/MapMarker.tsx";
 import { packQuery } from "../packs/queries.ts";
+import { HowToPanel, LetterPanel, ProgressPanel } from "./InfoPanels.tsx";
+import { QuestCard } from "./QuestCard.tsx";
 import { QuestMarker } from "./QuestMarker.tsx";
 import { QuestPanel } from "./QuestPanel.tsx";
 
@@ -63,6 +65,7 @@ function PlayView({ pack }: { pack: PackView }) {
   const statuses = questStatuses(pack.quests, pack.sequential);
   const visible = pack.quests.filter((q) => category === null || q.category === category);
   const selected = pack.quests.find((q) => q.id === search.q) ?? null;
+  const selectedStatus = selected ? statuses.get(selected) : undefined;
   const present = new Set(pack.quests.map((q) => q.category));
 
   const select = (questId: QuestId | null) => {
@@ -117,6 +120,17 @@ function PlayView({ pack }: { pack: PackView }) {
     { key: "e", onPress: () => cycleTab(1) },
   ]);
 
+  const position = selected ? pack.quests.indexOf(selected) : -1;
+  const card = selected && selectedStatus && (
+    <QuestCard
+      quest={selected}
+      status={selectedStatus}
+      fromName={pack.fromName}
+      step={pack.sequential ? { n: position + 1, total: pack.quests.length } : null}
+      distanceMeters={null}
+    />
+  );
+
   const rail = (layout: "column" | "row") => (
     <CategoryRail
       active={category}
@@ -149,27 +163,35 @@ function PlayView({ pack }: { pack: PackView }) {
             onReady={setMap}
             onMapClick={() => select(null)}
           />
-          {map &&
-            pack.quests.map((quest) => {
-              const status = statuses.get(quest) ?? "active";
-              const hidden = category !== null && quest.category !== category;
-              return hidden ? null : (
-                <MapMarker
-                  key={quest.id}
-                  map={map}
-                  at={at(quest)}
-                  zIndex={quest === selected ? 3 : 1}
-                >
-                  <QuestMarker
-                    category={quest.category}
-                    status={status}
-                    label={quest.title}
-                    isSelected={quest === selected}
-                    onSelect={() => select(quest.id)}
-                  />
+          {map && (
+            <>
+              {pack.quests.map((quest) => {
+                const status = statuses.get(quest) ?? "active";
+                const hidden = category !== null && quest.category !== category;
+                return hidden ? null : (
+                  <MapMarker
+                    key={quest.id}
+                    map={map}
+                    at={at(quest)}
+                    zIndex={quest === selected ? 3 : 1}
+                  >
+                    <QuestMarker
+                      category={quest.category}
+                      status={status}
+                      label={quest.title}
+                      isSelected={quest === selected}
+                      onSelect={() => select(quest.id)}
+                    />
+                  </MapMarker>
+                );
+              })}
+              {isDesktop && selected && card && (
+                <MapMarker map={map} at={at(selected)} anchor="left" offset={[38, -40]} zIndex={4}>
+                  {card}
                 </MapMarker>
-              );
-            })}
+              )}
+            </>
+          )}
         </>
       }
       side={
@@ -207,8 +229,20 @@ function PlayView({ pack }: { pack: PackView }) {
       }
     >
       <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-3 p-3 pb-11 md:inset-x-auto md:right-8 md:bottom-8 md:p-0">
+        {!isDesktop && card}
         {isDesktop && <ControlPrompts prompts={prompts} />}
       </div>
+
+      {tab === "pair" && <LetterPanel pack={pack} />}
+      {tab === "brief" && (
+        <HowToPanel
+          controls={[
+            ...prompts.map((p) => ({ key: p.keyLabel, label: p.label })),
+            { key: "Q / E", label: t("howto.switchTabs") },
+          ]}
+        />
+      )}
+      {tab === "progress" && <ProgressPanel pack={pack} />}
     </HudShell>
   );
 }
