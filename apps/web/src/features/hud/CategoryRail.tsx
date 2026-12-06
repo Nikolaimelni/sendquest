@@ -7,8 +7,8 @@ type Props = {
   active: Category | null;
   onSelect: (category: Category | null) => void;
   onLocate: () => void;
-  /** Categories with at least one quest; the rest render dimmed. */
   present: ReadonlySet<Category>;
+  layout?: "column" | "row";
 };
 
 type ItemProps = {
@@ -16,14 +16,18 @@ type ItemProps = {
   label: string;
   isActive?: boolean;
   isDim?: boolean;
+  row: boolean;
   onClick: () => void;
 };
 
-function RailItem({ icon: Icon, label, isActive = false, isDim = false, onClick }: ItemProps) {
+function RailItem({ icon: Icon, label, isActive = false, isDim = false, row, onClick }: ItemProps) {
   return (
-    <li className="relative">
+    <li className="relative shrink-0">
       {isActive && (
-        <span aria-hidden className="absolute -left-1.5 top-1 bottom-1 w-[5px] bg-pink-400" />
+        <span
+          aria-hidden
+          className={`absolute bg-pink-400 ${row ? "inset-x-1 -bottom-1.5 h-1" : "-left-1.5 top-1 bottom-1 w-[5px]"}`}
+        />
       )}
       <button
         type="button"
@@ -41,16 +45,21 @@ function RailItem({ icon: Icon, label, isActive = false, isDim = false, onClick 
   );
 }
 
-export function CategoryRail({ active, onSelect, onLocate, present }: Props) {
+export function CategoryRail({ active, onSelect, onLocate, present, layout = "column" }: Props) {
   const { t } = useI18n();
+  const row = layout === "row";
   return (
-    <nav aria-label={t("editor.category")} className="bg-ink-950/80 px-1.5 py-3">
-      <ul className="flex flex-col gap-2.5">
-        <RailItem icon={Navigation} label={t("rail.locate")} onClick={onLocate} />
+    <nav
+      aria-label={t("editor.category")}
+      className={row ? "overflow-x-auto px-3 py-1.5" : "bg-ink-950/80 px-1.5 py-3"}
+    >
+      <ul className={row ? "flex gap-1.5" : "flex flex-col gap-2.5"}>
+        <RailItem icon={Navigation} label={t("rail.locate")} row={row} onClick={onLocate} />
         <RailItem
           icon={BookOpen}
           label={t("rail.story")}
           isActive={active === null}
+          row={row}
           onClick={() => onSelect(null)}
         />
         {CATEGORIES.map((category) => (
@@ -60,6 +69,7 @@ export function CategoryRail({ active, onSelect, onLocate, present }: Props) {
             label={t(CATEGORY_LABEL[category])}
             isActive={active === category}
             isDim={!present.has(category)}
+            row={row}
             onClick={() => onSelect(category)}
           />
         ))}

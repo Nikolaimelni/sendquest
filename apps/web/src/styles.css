@@ -27,3 +27,48 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
+
+/* Chromium and Safari ignore the pseudo elements once scrollbar-color is set, hence the split. */
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.2);
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--color-pink-400);
+  }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+  }
+}
+
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib {
+  margin: 0 0 12px 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  padding: 2px 10px;
+  font: 12px var(--font-sans);
+  color: var(--color-ink-800);
+}
+
+@media (min-width: 768px) {
+  .maplibregl-ctrl-bottom-left {
+    left: var(--hud-left, 0px);
+  }
+}
+
+.maplibregl-ctrl-attrib a {
+  color: inherit;
+}

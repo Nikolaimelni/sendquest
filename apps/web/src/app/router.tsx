@@ -1,6 +1,20 @@
-import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
+import { categorySchema } from "@sendquest/shared/pack";
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+  Outlet,
+} from "@tanstack/react-router";
+import { z } from "zod";
+import { RouteError, RouteNotFound, RoutePending } from "./RouteStatus.tsx";
 
-const rootRoute = createRootRoute({ component: Outlet });
+const rootRoute = createRootRoute({
+  component: Outlet,
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
+  pendingComponent: RoutePending,
+});
 
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -8,8 +22,23 @@ const homeRoute = createRoute({
   component: () => <main className="p-8 font-display text-3xl uppercase">Sendquest</main>,
 });
 
+const playSearch = z.object({
+  tab: z.enum(["pair", "map", "brief", "progress"]).catch("map"),
+  q: z.string().optional().catch(undefined),
+  cat: categorySchema.optional().catch(undefined),
+});
+
+const playRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/play/$id",
+  validateSearch: playSearch,
+  component: lazyRouteComponent(() => import("../features/play/PlayScreen.tsx"), "PlayScreen"),
+  errorComponent: RouteError,
+});
+
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([homeRoute]),
+  routeTree: rootRoute.addChildren([homeRoute, playRoute]),
+  defaultPendingMs: 150,
 });
 
 // why: TanStack Router's documented way to type links and params app-wide,
