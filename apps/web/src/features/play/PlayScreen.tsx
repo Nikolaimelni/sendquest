@@ -6,8 +6,9 @@ import {
   packIdSchema,
   type QuestId,
   type QuestView,
+  type RewardKind,
 } from "@sendquest/shared/pack";
-import { questStatuses } from "@sendquest/shared/progress";
+import { questStatuses, rewardAmount, rewardTotals } from "@sendquest/shared/progress";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import type { Map as MapLibreMap } from "maplibre-gl";
@@ -18,6 +19,7 @@ import { ControlPrompts, type Prompt } from "../hud/ControlPrompts.tsx";
 import { CATEGORY_LABEL } from "../hud/categories.ts";
 import { HudShell } from "../hud/HudShell.tsx";
 import { KeyCap } from "../hud/KeyCap.tsx";
+import { type Gain, RewardCounter } from "../hud/Reward.tsx";
 import { TopBar } from "../hud/TopBar.tsx";
 import { useControls } from "../hud/useControls.ts";
 import { useIsDesktop } from "../hud/useMediaQuery.ts";
@@ -25,7 +27,9 @@ import { useI18n } from "../i18n/I18nProvider.tsx";
 import { GameMap, viewOf, WORLD_VIEW } from "../map/GameMap.tsx";
 import { MapMarker } from "../map/MapMarker.tsx";
 import { WaypointLine } from "../map/WaypointLine.tsx";
-import { packQuery } from "../packs/queries.ts";
+import { packQuery, useCompleteQuest } from "../packs/queries.ts";
+import { CompleteFlash } from "./CompleteFlash.tsx";
+import { checkIn } from "./checkIn.ts";
 import { HowToPanel, LetterPanel, ProgressPanel } from "./InfoPanels.tsx";
 import { QuestCard } from "./QuestCard.tsx";
 import { PlayerDot, QuestMarker } from "./QuestMarker.tsx";
@@ -55,14 +59,22 @@ function PlayLoader({ id }: { id: PackId }) {
 }
 
 function PlayView({ pack }: { pack: PackView }) {
-  const { t } = useI18n();
+  const { t, distance: formatAway } = useI18n();
   const search = useSearch({ from: "/play/$id" });
   const navigate = useNavigate({ from: "/play/$id" });
   const isDesktop = useIsDesktop();
+  const complete = useCompleteQuest(pack.id);
   const { geo, requestLocation } = useGeolocation();
 
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const [destinationId, setDestinationId] = useState<QuestId | null>(null);
+  const [flash, setFlash] = useState<{
+    title: string;
+    kind: RewardKind;
+    amount: number;
+    finale: string | null;
+  } | null>(null);
+  const [gain, setGain] = useState<Gain | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const tab: PlayTab = search.tab;
@@ -120,6 +132,35 @@ function PlayView({ pack }: { pack: PackView }) {
     if (geo.status !== "ok") requestLocation({ onProblem: showGeoProblem });
   };
 
+  const finish = (quest: QuestView) =>
+    complete.mutate(quest.id, {
+      onSuccess: () => {
+        setNotice(null);
+        const last = pack.quests.every((q) => q.id === quest.id || q.completedAt);
+        setFlash({
+          title: quest.title,
+          kind: quest.rewardKind,
+          amount: rewardAmount(quest.rewardKind, quest.reward),
+          finale: last ? t("progress.allDone", { from: pack.fromName }) : null,
+        });
+        if (destinationId === quest.id) setDestinationId(null);
+      },
+      onError: () => showNotice(t("error.generic")),
+    });
+
+  const canComplete = selectedStatus === "active" && !complete.isPending && !flash;
+
+  const completeSelected = () => {
+    if (!selected || !canComplete) return;
+    const verdict = checkIn(selected, playerAt);
+    if (verdict.kind === "complete") return finish(selected);
+    if (verdict.kind === "tooFar") {
+      return showNotice(t("checkIn.tooFar", { distance: formatAway(verdict.meters) }));
+    }
+    showNotice(t("checkIn.needLocation"));
+    requestLocation({ onProblem: showGeoProblem });
+  };
+
   const exit = () => {
     if (tab !== "map") return void navigate({ search: (prev) => ({ ...prev, tab: "map" }) });
     if (selected) select(null);
@@ -140,6 +181,13 @@ function PlayView({ pack }: { pack: PackView }) {
 
   const prompts: Prompt[] = [
     { id: "recenter", label: t("prompt.recenter"), keyLabel: "R", onPress: recenter },
+    {
+      id: "complete",
+      label: t("prompt.complete"),
+      keyLabel: "C",
+      onPress: completeSelected,
+      disabled: !canComplete,
+    },
     {
       id: "destination",
       label: t("prompt.destination"),
@@ -233,7 +281,7 @@ function PlayView({ pack }: { pack: PackView }) {
                   </MapMarker>
                 );
               })}
-              {isDesktop && selected && card && (
+              {isDesktop && selected && card && !flash && (
                 <MapMarker map={map} at={at(selected)} anchor="left" offset={[38, -40]} zIndex={4}>
                   {card}
                 </MapMarker>
@@ -276,8 +324,17 @@ function PlayView({ pack }: { pack: PackView }) {
         </div>
       }
     >
+      <div className="pointer-events-none absolute top-30 right-4 z-10 md:top-6 md:right-8">
+        <RewardCounter
+          totals={rewardTotals(pack.quests)}
+          label={t("tab.progress")}
+          gain={gain}
+          onGainShown={() => setGain(null)}
+        />
+      </div>
+
       <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-3 p-3 pb-11 md:inset-x-auto md:right-8 md:bottom-8 md:p-0">
-        {!isDesktop && card}
+        {!isDesktop && !flash && card}
         {isDesktop && <ControlPrompts prompts={prompts} />}
       </div>
 
@@ -300,6 +357,16 @@ function PlayView({ pack }: { pack: PackView }) {
         />
       )}
       {tab === "progress" && <ProgressPanel pack={pack} />}
+
+      {flash && (
+        <CompleteFlash
+          {...flash}
+          onDone={() => {
+            setGain({ id: Date.now(), kind: flash.kind, amount: flash.amount });
+            setFlash(null);
+          }}
+        />
+      )}
     </HudShell>
   );
 }
