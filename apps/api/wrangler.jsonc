@@ -18,6 +18,11 @@
       "migrations_dir": "drizzle"
     }
   ],
+  // STADIA_API_KEY (place search) is a secret, not a var: `wrangler secret put STADIA_API_KEY`
+  // once in production, apps/api/.dev.vars locally. Without it the editor searches Nominatim.
+  "ratelimits": [
+    { "name": "NOMINATIM_LIMITER", "namespace_id": "1006", "simple": { "limit": 10, "period": 10 } }
+  ],
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true }
 }

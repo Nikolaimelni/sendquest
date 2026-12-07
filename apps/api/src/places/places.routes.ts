@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { AppEnv } from "../bindings.ts";
 import { AppError, parseInput } from "../errors.ts";
+import { type Gate, nameAtOsm, searchOsm } from "./nominatim.ts";
 import { details, nameAt, search, suggest } from "./stadia.ts";
 
 // Coercion alone reads an empty "lat=" as 0 and answers for a spot in the Gulf of Guinea.
@@ -29,6 +30,25 @@ function stadiaKey(c: Context<AppEnv>): string {
   return key;
 }
 
+const osmGate = (c: Context<AppEnv>): Gate => ({
+  limit: async () => (await c.env.NOMINATIM_LIMITER.limit({ key: "nominatim" })).success,
+});
+
+async function stadiaOrOsm<T>(
+  c: Context<AppEnv>,
+  stadia: (key: string) => Promise<T>,
+  osm: () => Promise<T>,
+) {
+  const key = c.env.STADIA_API_KEY;
+  if (!key) return osm();
+  try {
+    return await stadia(key);
+  } catch (err) {
+    if (err instanceof AppError && err.code === "places_unavailable") return osm();
+    throw err;
+  }
+}
+
 export const placeRoutes = new Hono<AppEnv>()
   .get("/suggest", async (c) => {
     const { q, lat, lng, lang } = parseInput(textQuery, c.req.query());
@@ -36,7 +56,14 @@ export const placeRoutes = new Hono<AppEnv>()
   })
   .get("/search", async (c) => {
     const { q, lat, lng, lang } = parseInput(textQuery, c.req.query());
-    return c.json(await search(stadiaKey(c), q, { lat, lng }, lang));
+    const at = { lat, lng };
+    return c.json(
+      await stadiaOrOsm(
+        c,
+        (key) => search(key, q, at, lang),
+        () => searchOsm(osmGate(c), q, at, lang),
+      ),
+    );
   })
   .get("/details", async (c) => {
     const { id, lang } = parseInput(detailsQuery, c.req.query());
@@ -44,5 +71,11 @@ export const placeRoutes = new Hono<AppEnv>()
   })
   .get("/name", async (c) => {
     const { lat, lng, lang } = parseInput(nameQuery, c.req.query());
-    return c.json({ name: await nameAt(stadiaKey(c), { lat, lng }, lang) });
+    const at = { lat, lng };
+    const name = await stadiaOrOsm(
+      c,
+      (key) => nameAt(key, at, lang),
+      () => nameAtOsm(osmGate(c), at, lang),
+    );
+    return c.json({ name });
   });

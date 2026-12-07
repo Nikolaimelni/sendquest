@@ -9,7 +9,10 @@ export async function startTestApi() {
   const proxy = await getPlatformProxy<Bindings>({ configPath: "wrangler.jsonc", persist: false });
   await migrate(drizzle(proxy.env.DB), { migrationsFolder: "drizzle" });
 
-  const env: Bindings = { DB: proxy.env.DB };
+  const env: Bindings = {
+    DB: proxy.env.DB,
+    NOMINATIM_LIMITER: { limit: async () => ({ success: true }) },
+  };
 
   return {
     env,
