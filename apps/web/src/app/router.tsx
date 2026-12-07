@@ -36,8 +36,29 @@ const playRoute = createRoute({
   errorComponent: RouteError,
 });
 
+const newRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/new",
+  component: lazyRouteComponent(
+    () => import("../features/editor/EditorScreen.tsx"),
+    "NewPackScreen",
+  ),
+  errorComponent: RouteError,
+});
+
+const editRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/edit/$id",
+  validateSearch: z.object({ created: z.boolean().optional().catch(undefined) }),
+  component: lazyRouteComponent(
+    () => import("../features/editor/EditorScreen.tsx"),
+    "EditPackScreen",
+  ),
+  errorComponent: RouteError,
+});
+
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([homeRoute, playRoute]),
+  routeTree: rootRoute.addChildren([homeRoute, playRoute, newRoute, editRoute]),
   defaultPendingMs: 150,
 });
 

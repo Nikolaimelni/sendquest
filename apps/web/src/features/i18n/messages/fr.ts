@@ -98,6 +98,10 @@ export const fr = {
   "share.copy": "Copier",
   "share.copied": "Copié",
   "share.open": "Ouvrir en joueur",
+  "share.retention":
+    "Les packs sont supprimés un an après la dernière modification ou quête terminée.",
+  "share.delete": "Supprimer ce pack",
+  "share.deleteConfirm": "Supprimer pour de bon ? Les deux liens cesseront de fonctionner.",
   "share.close": "Fermer",
   "error.notFound": "Ce pack de quêtes n'existe pas.",
   "error.pageNotFound": "Cette page n'existe pas.",

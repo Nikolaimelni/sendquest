@@ -17,7 +17,7 @@ export function ErrorScreen({ message }: { message: string }) {
       <div className="max-w-md border-t-[3px] border-pink-400 bg-ink-900 p-8">
         <p className="font-display text-3xl font-bold uppercase">{message}</p>
         <Link
-          to="/"
+          to="/new"
           className="mt-6 inline-block bg-pink-400 px-5 py-2.5 font-display text-lg font-bold uppercase text-ink-950 hover:bg-pink-300"
         >
           {t("cta.action")}

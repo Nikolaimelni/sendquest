@@ -97,6 +97,10 @@ export const it = {
   "share.copy": "Copia",
   "share.copied": "Copiato",
   "share.open": "Apri come giocatore",
+  "share.retention":
+    "I pacchetti vengono eliminati un anno dopo l’ultima modifica o missione completata.",
+  "share.delete": "Elimina questo pacchetto",
+  "share.deleteConfirm": "Eliminare per sempre? Entrambi i link smetteranno di funzionare.",
   "share.close": "Chiudi",
   "error.notFound": "Questo pacchetto di missioni non esiste.",
   "error.pageNotFound": "Questa pagina non esiste.",

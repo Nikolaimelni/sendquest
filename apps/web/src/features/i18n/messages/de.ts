@@ -97,6 +97,10 @@ export const de = {
   "share.copy": "Kopieren",
   "share.copied": "Kopiert",
   "share.open": "Als Spieler öffnen",
+  "share.retention":
+    "Pakete werden ein Jahr nach der letzten Änderung oder erledigten Quest gelöscht.",
+  "share.delete": "Paket löschen",
+  "share.deleteConfirm": "Endgültig löschen? Beide Links funktionieren dann nicht mehr.",
   "share.close": "Schließen",
   "error.notFound": "Dieses Quest-Paket gibt es nicht.",
   "error.pageNotFound": "Diese Seite gibt es nicht.",

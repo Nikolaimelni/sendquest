@@ -1,4 +1,12 @@
+import { z } from "zod";
+
 export type LngLat = { lng: number; lat: number };
+
+export const mapViewSchema = z.object({
+  center: z.object({ lng: z.number().min(-180).max(180), lat: z.number().min(-90).max(90) }),
+  zoom: z.number().min(0).max(22),
+});
+export type MapView = z.infer<typeof mapViewSchema>;
 
 const EARTH_RADIUS_M = 6_371_008.8;
 
