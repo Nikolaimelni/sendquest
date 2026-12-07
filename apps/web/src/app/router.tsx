@@ -19,7 +19,7 @@ const rootRoute = createRootRoute({
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  component: () => <main className="p-8 font-display text-3xl uppercase">Sendquest</main>,
+  component: lazyRouteComponent(() => import("../features/home/HomeScreen.tsx"), "HomeScreen"),
 });
 
 const playSearch = z.object({
