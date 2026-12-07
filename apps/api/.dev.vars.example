@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local place search. Without it the editor falls back to Nominatim.
+STADIA_API_KEY=

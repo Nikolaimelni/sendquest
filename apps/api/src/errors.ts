@@ -5,9 +5,11 @@ export const ERROR_STATUS = {
   unauthorized: 401,
   pack_not_found: 404,
   quest_not_found: 404,
+  place_not_found: 404,
   quest_locked: 409,
   quest_id_taken: 409,
   pack_changed: 409,
+  places_unavailable: 503,
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_STATUS;

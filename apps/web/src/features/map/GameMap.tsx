@@ -14,6 +14,9 @@ import { mapStyle } from "./map-style.ts";
 // Vite's dependency pre-bundling moves MapLibre away from its worker, so point at it directly.
 setWorkerUrl(workerUrl);
 
+const PLACES_CREDIT =
+  '<a href="https://stadiamaps.com/attribution/" target="_blank" rel="noreferrer">Places © Stadia Maps</a>';
+
 const removedMaps = new WeakSet<MapLibreMap>();
 
 /** Overlay cleanups run after the map may already be gone when the whole screen unmounts. */
@@ -74,7 +77,10 @@ export function GameMap({ initialView, panelWidth, onReady, onMapClick }: Props)
     if ("bounds" in initialView) {
       map.fitBounds(initialView.bounds, { padding: 120, maxZoom: 15.5, animate: false });
     }
-    map.addControl(new AttributionControl({ compact: narrow }), "bottom-left");
+    map.addControl(
+      new AttributionControl({ compact: narrow, customAttribution: PLACES_CREDIT }),
+      "bottom-left",
+    );
     map.on("click", (e: MapMouseEvent) => {
       // Marker clicks reach the map too, and picking a pin must not move the selected quest.
       const target = e.originalEvent.target;

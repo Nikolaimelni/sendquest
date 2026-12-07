@@ -6,6 +6,7 @@ import { createDb } from "./db/client.ts";
 import { AppError } from "./errors.ts";
 import { log } from "./log.ts";
 import { packRoutes } from "./packs/packs.routes.ts";
+import { placeRoutes } from "./places/places.routes.ts";
 
 // Only /api/* reaches the Worker. The page itself is a static asset, and its CSP lives in
 // apps/web/public/_headers.
@@ -32,6 +33,7 @@ app.get("/health", async (c) => {
 });
 
 app.route("/packs", packRoutes);
+app.route("/places", placeRoutes);
 
 app.notFound((c) => c.json({ error: { code: "not_found", message: "No such route" } }, 404));
 
