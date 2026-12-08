@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { AppEnv } from "../bindings.ts";
 import { AppError, parseInput } from "../errors.ts";
+import { rateLimit } from "../rate-limit.ts";
 import { type Gate, nameAtOsm, searchOsm } from "./nominatim.ts";
 import { details, nameAt, search, suggest } from "./stadia.ts";
 
@@ -50,6 +51,7 @@ async function stadiaOrOsm<T>(
 }
 
 export const placeRoutes = new Hono<AppEnv>()
+  .use(rateLimit("PLACES_LIMITER"))
   .get("/suggest", async (c) => {
     const { q, lat, lng, lang } = parseInput(textQuery, c.req.query());
     return c.json(await suggest(stadiaKey(c), q, { lat, lng }, lang));

@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 import type { AppEnv } from "./bindings.ts";
@@ -8,6 +9,7 @@ import { log } from "./log.ts";
 import { packRoutes } from "./packs/packs.routes.ts";
 import { hereRoutes } from "./places/here.ts";
 import { placeRoutes } from "./places/places.routes.ts";
+import { rateLimit } from "./rate-limit.ts";
 
 // Only /api/* reaches the Worker. The page itself is a static asset, and its CSP lives in
 // apps/web/public/_headers.
@@ -23,6 +25,15 @@ const HTTP_CODES: Partial<Record<number, string>> = {
 export const app = new Hono<AppEnv>().basePath("/api");
 
 app.use(secureHeaders());
+app.use(rateLimit("API_LIMITER"));
+app.use(
+  bodyLimit({
+    maxSize: 64 * 1024,
+    onError: () => {
+      throw new AppError("payload_too_large", "Request body is too large");
+    },
+  }),
+);
 app.use(async (c, next) => {
   c.set("db", createDb(c.env.DB));
   await next();

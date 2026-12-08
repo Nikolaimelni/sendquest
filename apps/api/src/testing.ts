@@ -2,16 +2,34 @@ import { drizzle } from "drizzle-orm/d1";
 import { migrate } from "drizzle-orm/d1/migrator";
 import { getPlatformProxy } from "wrangler";
 import { app } from "./app.ts";
-import type { Bindings } from "./bindings.ts";
+import type { Bindings, LimiterName } from "./bindings.ts";
 
-/** A real D1 (SQLite in workerd, in memory) with the checked-in migrations applied. */
-export async function startTestApi(extra: Pick<Bindings, "STADIA_API_KEY"> = {}) {
+function countingLimiter(max: number): RateLimit {
+  const hits = new Map<string, number>();
+  return {
+    async limit({ key }) {
+      const count = (hits.get(key) ?? 0) + 1;
+      hits.set(key, count);
+      return { success: count <= max };
+    },
+  };
+}
+
+/** Exact counters: the real limiter is approximate and would make limit tests flaky. */
+export async function startTestApi(
+  limits: Partial<Record<LimiterName, number>> = {},
+  extra: Pick<Bindings, "STADIA_API_KEY"> = {},
+) {
   const proxy = await getPlatformProxy<Bindings>({ configPath: "wrangler.jsonc", persist: false });
   await migrate(drizzle(proxy.env.DB), { migrationsFolder: "drizzle" });
 
   const env: Bindings = {
     DB: proxy.env.DB,
-    NOMINATIM_LIMITER: { limit: async () => ({ success: true }) },
+    API_LIMITER: countingLimiter(limits.API_LIMITER ?? Number.POSITIVE_INFINITY),
+    CREATE_LIMITER: countingLimiter(limits.CREATE_LIMITER ?? Number.POSITIVE_INFINITY),
+    COMPLETE_LIMITER: countingLimiter(limits.COMPLETE_LIMITER ?? Number.POSITIVE_INFINITY),
+    PLACES_LIMITER: countingLimiter(limits.PLACES_LIMITER ?? Number.POSITIVE_INFINITY),
+    NOMINATIM_LIMITER: countingLimiter(limits.NOMINATIM_LIMITER ?? Number.POSITIVE_INFINITY),
     ...extra,
   };
 

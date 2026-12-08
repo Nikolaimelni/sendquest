@@ -1,11 +1,13 @@
 import { afterAll, afterEach, describe, expect, test, vi } from "vitest";
 import { startTestApi } from "../testing.ts";
 
-const api = await startTestApi({ STADIA_API_KEY: "test-key" });
-const keyless = await startTestApi();
+const api = await startTestApi({}, { STADIA_API_KEY: "test-key" });
+const keyless = await startTestApi({ PLACES_LIMITER: 2 });
+const busy = await startTestApi({ NOMINATIM_LIMITER: 0 });
 afterAll(async () => {
   await api.dispose();
   await keyless.dispose();
+  await busy.dispose();
 });
 
 const realFetch = globalThis.fetch;
@@ -135,6 +137,13 @@ describe("GET /api/places/search", () => {
     expect(calls.map((url) => url.hostname)).toEqual(["nominatim.openstreetmap.org"]);
   });
 
+  test("answers 503 once the app-wide Nominatim budget is spent", async () => {
+    const calls = hostsAnswer({ "nominatim.openstreetmap.org": { body: nominatimCafe } });
+    const res = await busy.request(`/api/places/search?q=brasileira&${query}`);
+    expect(res.status).toBe(503);
+    expect(calls).toHaveLength(0);
+  });
+
   test("does not cache an answer it could not read", async () => {
     const stored = new Map<string, Response>();
     vi.stubGlobal("caches", {
@@ -210,4 +219,15 @@ describe("GET /api/places/name", () => {
     expect(res.status).toBe(400);
     expect(urls).toHaveLength(0);
   });
+});
+
+test("place lookups have their own, tighter budget", async () => {
+  hostsAnswer({ "nominatim.openstreetmap.org": { body: { error: "Unable to geocode" } } });
+  const ask = () =>
+    keyless.request(`/api/places/name?${query}`, {
+      headers: { "cf-connecting-ip": "203.0.113.7" },
+    });
+  expect((await ask()).status).toBe(200);
+  expect((await ask()).status).toBe(200);
+  expect((await ask()).status).toBe(429);
 });

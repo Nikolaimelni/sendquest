@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { AppEnv } from "../bindings.ts";
 import { AppError, parseInput } from "../errors.ts";
 import { log } from "../log.ts";
+import { rateLimit } from "../rate-limit.ts";
 import { completeQuest, createPack, deletePack, getPack, updatePack } from "./packs.repo.ts";
 import { bearerToken } from "./tokens.ts";
 
@@ -31,7 +32,7 @@ async function readBody(c: Context<AppEnv>): Promise<unknown> {
 }
 
 export const packRoutes = new Hono<AppEnv>()
-  .post("/", async (c) => {
+  .post("/", rateLimit("CREATE_LIMITER"), async (c) => {
     const input = parseInput(packInputSchema, await readBody(c));
     const created = await createPack(c.var.db, input);
     log("info", "pack created", { packId: created.id, quests: input.quests.length });
@@ -54,7 +55,7 @@ export const packRoutes = new Hono<AppEnv>()
     log("info", "pack deleted", { packId: id });
     return c.body(null, 204);
   })
-  .post("/:id/quests/:questId/complete", async (c) => {
+  .post("/:id/quests/:questId/complete", rateLimit("COMPLETE_LIMITER"), async (c) => {
     const { id, questId } = parseInput(questParams, c.req.param());
     return c.json(await completeQuest(c.var.db, id, questId));
   });

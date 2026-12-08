@@ -9,6 +9,8 @@ export const ERROR_STATUS = {
   quest_locked: 409,
   quest_id_taken: 409,
   pack_changed: 409,
+  payload_too_large: 413,
+  rate_limited: 429,
   places_unavailable: 503,
 } as const;
 
