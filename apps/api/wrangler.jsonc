@@ -4,11 +4,10 @@
   "main": "./src/worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  // The Vite plugin fills in the asset directory at build time. Only /api/* wakes the Worker;
-  // every other path is a static file or falls back to index.html for the client router.
   "assets": {
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/", "/play/*"]
   },
   // STADIA_API_KEY (place search) is a secret, not a var: `wrangler secret put STADIA_API_KEY`
   // once in production, apps/api/.dev.vars locally. Without it the editor searches Nominatim.

@@ -15,6 +15,20 @@ function countingLimiter(max: number): RateLimit {
   };
 }
 
+export const TEST_INDEX_HTML = `<!doctype html>
+<html><head>
+    <!-- preview -->
+    <title>Sendquest</title>
+    <!-- /preview -->
+</head><body><div id="root"></div></body></html>`;
+
+const fakeAssets: Fetcher = {
+  fetch: async () => new Response(TEST_INDEX_HTML, { headers: { "content-type": "text/html" } }),
+  connect: () => {
+    throw new Error("not used in tests");
+  },
+};
+
 /** Exact counters: the real limiter is approximate and would make limit tests flaky. */
 export async function startTestApi(
   limits: Partial<Record<LimiterName, number>> = {},
@@ -25,6 +39,7 @@ export async function startTestApi(
 
   const env: Bindings = {
     DB: proxy.env.DB,
+    ASSETS: fakeAssets,
     API_LIMITER: countingLimiter(limits.API_LIMITER ?? Number.POSITIVE_INFINITY),
     CREATE_LIMITER: countingLimiter(limits.CREATE_LIMITER ?? Number.POSITIVE_INFINITY),
     COMPLETE_LIMITER: countingLimiter(limits.COMPLETE_LIMITER ?? Number.POSITIVE_INFINITY),

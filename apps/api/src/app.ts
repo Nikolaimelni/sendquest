@@ -11,8 +11,6 @@ import { hereRoutes } from "./places/here.ts";
 import { placeRoutes } from "./places/places.routes.ts";
 import { rateLimit } from "./rate-limit.ts";
 
-// Only /api/* reaches the Worker. The page itself is a static asset, and its CSP lives in
-// apps/web/public/_headers.
 const HTTP_CODES: Partial<Record<number, string>> = {
   401: "unauthorized",
   403: "forbidden",
