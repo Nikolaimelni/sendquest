@@ -9,12 +9,17 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*", "/", "/play/*"]
   },
-  // STADIA_API_KEY (place search) is a secret, not a var: `wrangler secret put STADIA_API_KEY`
-  // once in production, apps/api/.dev.vars locally. Without it the editor searches Nominatim.
+  "routes": [{ "pattern": "sendquest.app", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  // STADIA_API_KEY is a secret: `wrangler secret put STADIA_API_KEY`, apps/api/.dev.vars locally.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "sendquest",
+      "database_id": "e49132b7-c8ac-4909-816c-2f6640605ea5",
+      // Local dev and tests key their SQLite copy by this, never by the production id.
+      "preview_database_id": "DB",
       "jurisdiction": "eu",
       "migrations_dir": "drizzle"
     }

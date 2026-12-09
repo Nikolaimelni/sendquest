@@ -1,5 +1,7 @@
 # Sendquest
 
+https://sendquest.app
+
 ![A quest passed in the player](docs/preview.jpg)
 
 Drop a few quests on a real map of your city, coffee, flowers, a sunset somewhere, and send them to someone as one link. They open it and play it like a game: walk to each spot, check in, collect hearts, respect or cash. No accounts, no app.
