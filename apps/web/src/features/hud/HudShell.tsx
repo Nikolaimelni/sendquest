@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties, ReactNode } from "react";
 import { useI18n } from "../i18n/I18nProvider.tsx";
+import { Credits } from "./Credits.tsx";
 
 type Props = {
   topBar: ReactNode;
@@ -65,6 +66,8 @@ export function HudShell({
         </Link>
         <span aria-hidden>·</span>
         <span>{t("footer.privacy")}</span>
+        <span aria-hidden>·</span>
+        <Credits />
       </footer>
     </div>
   );

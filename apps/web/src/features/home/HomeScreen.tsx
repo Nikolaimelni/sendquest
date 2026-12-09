@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { startViewQuery } from "../editor/defaults.ts";
+import { Credits } from "../hud/Credits.tsx";
 import { HudShell } from "../hud/HudShell.tsx";
 import { TopBar } from "../hud/TopBar.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
@@ -41,6 +42,9 @@ export function HomeScreen() {
           {t("home.start")}
         </Link>
         <p className="mt-4 text-sm text-white/55 md:hidden">{t("footer.privacy")}</p>
+        <p className="mt-1 text-sm text-white/55 md:hidden">
+          <Credits />
+        </p>
       </section>
     </HudShell>
   );
