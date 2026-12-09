@@ -1,26 +1,13 @@
+import { PAGE_HEADERS } from "@sendquest/shared/headers";
 import { packIdSchema } from "@sendquest/shared/pack";
 import type { Bindings } from "../bindings.ts";
 import { createDb } from "../db/client.ts";
 import { getPack } from "../packs/packs.repo.ts";
-import { clientKey } from "../rate-limit.ts";
-
-// Cloudflare skips apps/web/public/_headers for responses from Worker code, so these pages
-// carry a copy. preview.test.ts fails if the two drift apart.
-export const PAGE_HEADERS: Record<string, string> = {
-  "Content-Security-Policy":
-    "default-src 'self'; base-uri 'self'; connect-src 'self' https://tiles.openfreemap.org https://nominatim.openstreetmap.org; font-src 'self' data:; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; child-src blob:; upgrade-insecure-requests",
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
-  "X-Frame-Options": "DENY",
-  "Cross-Origin-Opener-Policy": "same-origin",
-  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
-  "Permissions-Policy": "geolocation=(self), camera=(), microphone=(), payment=(), usb=()",
-};
 
 export type Preview = { title: string; description: string };
 
 export const DEFAULT_PREVIEW: Preview = {
-  title: "Sendquest",
+  title: "Sendquest: send someone quests on a real map",
   description: "Drop quests on a real map of your city and send them to someone you like.",
 };
 
@@ -40,8 +27,13 @@ export function previewTags({ title, description }: Preview, page: URL): string 
   const t = escapeHtml(title);
   const d = escapeHtml(description);
   const image = new URL("/og.jpg", page).href;
+  const indexing =
+    page.pathname === "/"
+      ? `<link rel="canonical" href="${escapeHtml(page.origin)}/" />`
+      : `<meta name="robots" content="noindex" />`;
   return [
     `<title>${t}</title>`,
+    indexing,
     `<meta name="description" content="${d}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Sendquest" />`,
@@ -55,14 +47,12 @@ export function previewTags({ title, description }: Preview, page: URL): string 
   ].join("\n    ");
 }
 
-export const injectPreview = (html: string, tags: string) => html.replace(BLOCK, tags);
+export const injectPreview = (html: string, tags: string) => html.replace(BLOCK, () => tags);
 
-async function previewFor(request: Request, url: URL, env: Bindings): Promise<Preview> {
+async function previewFor(url: URL, env: Bindings): Promise<Preview> {
   const id = packIdSchema.safeParse(/^\/play\/([^/]+)\/?$/.exec(url.pathname)?.[1]);
   if (!id.success) return DEFAULT_PREVIEW;
-  const { success } = await env.API_LIMITER.limit({
-    key: clientKey(request.headers.get("cf-connecting-ip")),
-  });
+  const { success } = await env.PREVIEW_LIMITER.limit({ key: id.data });
   if (!success) return DEFAULT_PREVIEW;
   const pack = await getPack(createDb(env.DB), id.data, null).catch(() => null);
   return pack ? packPreview(pack.fromName, pack.toName, pack.quests.length) : DEFAULT_PREVIEW;
@@ -72,10 +62,7 @@ export async function servePage(request: Request, env: Bindings): Promise<Respon
   const url = new URL(request.url);
   const asset = await env.ASSETS.fetch(new Request(new URL("/", url)));
   if (!asset.ok) return asset;
-  const html = injectPreview(
-    await asset.text(),
-    previewTags(await previewFor(request, url, env), url),
-  );
+  const html = injectPreview(await asset.text(), previewTags(await previewFor(url, env), url));
   const headers = new Headers(asset.headers);
   headers.delete("content-length");
   headers.delete("etag");

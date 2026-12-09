@@ -7,6 +7,7 @@ export type Bindings = {
   CREATE_LIMITER: RateLimit;
   COMPLETE_LIMITER: RateLimit;
   PLACES_LIMITER: RateLimit;
+  PREVIEW_LIMITER: RateLimit;
   NOMINATIM_LIMITER: RateLimit;
   STADIA_API_KEY?: string;
 };

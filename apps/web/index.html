@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#161b33" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- The Worker swaps the preview block for per-page Open Graph tags. -->
+    <!-- The Worker swaps the preview block for per-page Open Graph tags on / and /play/:id.
+         Every other path gets this file as it is, so the block keeps those out of search. -->
     <!-- preview -->
-    <title>Sendquest</title>
+    <title>Sendquest: send someone quests on a real map</title>
+    <meta name="robots" content="noindex" />
     <meta
       name="description"
       content="Drop quests on a real map of your city and send them to someone you like."

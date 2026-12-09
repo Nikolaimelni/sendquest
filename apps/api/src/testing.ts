@@ -44,6 +44,7 @@ export async function startTestApi(
     CREATE_LIMITER: countingLimiter(limits.CREATE_LIMITER ?? Number.POSITIVE_INFINITY),
     COMPLETE_LIMITER: countingLimiter(limits.COMPLETE_LIMITER ?? Number.POSITIVE_INFINITY),
     PLACES_LIMITER: countingLimiter(limits.PLACES_LIMITER ?? Number.POSITIVE_INFINITY),
+    PREVIEW_LIMITER: countingLimiter(limits.PREVIEW_LIMITER ?? Number.POSITIVE_INFINITY),
     NOMINATIM_LIMITER: countingLimiter(limits.NOMINATIM_LIMITER ?? Number.POSITIVE_INFINITY),
     ...extra,
   };

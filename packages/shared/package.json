@@ -6,7 +6,8 @@
     "./pack": "./src/pack.ts",
     "./geo": "./src/geo.ts",
     "./progress": "./src/progress.ts",
-    "./place": "./src/place.ts"
+    "./place": "./src/place.ts",
+    "./headers": "./src/headers.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
