@@ -1,4 +1,6 @@
+import type { LngLat } from "@sendquest/shared/geo";
 import { CATEGORIES, type PackInput, REWARD_KINDS, REWARD_LEVELS } from "@sendquest/shared/pack";
+import type { Place } from "@sendquest/shared/place";
 import { rewardAmount } from "@sendquest/shared/progress";
 import { useId } from "react";
 import { type Control, Controller, type UseFormRegister, useWatch } from "react-hook-form";
@@ -7,15 +9,18 @@ import { REWARD_LOOK, RewardAmount, useRewardText } from "../hud/Reward.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import type { PackForm } from "./EditorScreen.tsx";
 import { Field, inputClass } from "./Field.tsx";
+import { PlaceSearch } from "./PlaceSearch.tsx";
 
 type Props = {
   index: number;
+  near: () => LngLat;
+  onPlacePick: (place: Place) => void;
   control: Control<PackForm, unknown, PackInput>;
   register: UseFormRegister<PackForm>;
   errors: { title?: boolean; placeName?: boolean };
 };
 
-export function QuestFields({ index, control, register, errors }: Props) {
+export function QuestFields({ index, near, onPlacePick, control, register, errors }: Props) {
   const { t } = useI18n();
   const base = `quests.${index}` as const;
   const rewardKind = useWatch({ control, name: `${base}.rewardKind` });
@@ -87,12 +92,22 @@ export function QuestFields({ index, control, register, errors }: Props) {
 
       <Field label={t("editor.place")} hint={t("editor.placeHint")} invalid={errors.placeName}>
         {(id) => (
-          <input
-            id={id}
-            {...register(`${base}.placeName`)}
-            maxLength={80}
-            aria-invalid={errors.placeName}
-            className={inputClass}
+          <Controller
+            control={control}
+            name={`${base}.placeName`}
+            render={({ field }) => (
+              <PlaceSearch
+                near={near}
+                label={t("editor.place")}
+                onPick={onPlacePick}
+                field={{
+                  id,
+                  value: field.value ?? "",
+                  onChange: field.onChange,
+                  invalid: !!errors.placeName,
+                }}
+              />
+            )}
           />
         )}
       </Field>

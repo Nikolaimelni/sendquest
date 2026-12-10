@@ -17,7 +17,7 @@ export const startViewQuery = queryOptions({
 export function newQuest(at: LngLat, rewardKind: RewardKind): QuestInput {
   return {
     id: crypto.randomUUID() as QuestId,
-    category: "food",
+    category: "other",
     title: "",
     note: "",
     placeName: "",

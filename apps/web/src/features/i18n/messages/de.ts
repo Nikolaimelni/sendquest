@@ -15,6 +15,7 @@ export const de = {
   "category.love": "Liebe",
   "category.gift": "Geschenke",
   "category.home": "Zuhause",
+  "category.other": "Sonstiges",
   "list.empty": "Hier ist noch nichts",
   "cta.question": "Willst du jemanden auf Quests schicken?",
   "cta.action": "Eigene Quest erstellen",
@@ -74,7 +75,8 @@ export const de = {
   "editor.mapSearch": "Ort auf der Karte finden",
   "editor.placeSearchPressEnter": "Keine Vorschläge. Drück Enter für eine vollständige Suche.",
   "editor.placeSearchEmpty": "Unter diesem Namen nichts gefunden.",
-  "editor.placeHint": "Such über der Karte oder klick hinein, um den Pin zu versetzen",
+  "editor.placeHint":
+    "Tippe eine Adresse ein oder klicke auf die Karte, um die Markierung zu verschieben",
   "editor.placeSearching": "Suche…",
   "editor.placeSearchFailed":
     "Die Ortssuche antwortet gerade nicht. Setz den Pin einfach per Klick auf die Karte.",

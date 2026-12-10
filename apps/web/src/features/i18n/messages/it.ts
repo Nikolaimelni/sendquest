@@ -15,6 +15,7 @@ export const it = {
   "category.love": "Amore",
   "category.gift": "Regali",
   "category.home": "Casa",
+  "category.other": "Altro",
   "list.empty": "Qui non c'è ancora niente",
   "cta.question": "Vuoi mandare qualcuno in missione?",
   "cta.action": "Crea la tua missione",
@@ -74,7 +75,7 @@ export const it = {
   "editor.mapSearch": "Trova un luogo sulla mappa",
   "editor.placeSearchPressEnter": "Nessun suggerimento. Premi Invio per una ricerca completa.",
   "editor.placeSearchEmpty": "Niente trovato con questo nome.",
-  "editor.placeHint": "Cerca sopra la mappa o cliccaci per spostare il segnaposto",
+  "editor.placeHint": "Scrivi un indirizzo o clicca sulla mappa per spostare il segnaposto",
   "editor.placeSearching": "Ricerca…",
   "editor.placeSearchFailed":
     "La ricerca dei luoghi non risponde. Clicca sulla mappa per mettere il segnaposto.",

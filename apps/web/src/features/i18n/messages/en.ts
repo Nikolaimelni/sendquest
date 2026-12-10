@@ -13,6 +13,7 @@ export const en = {
   "category.love": "Love",
   "category.gift": "Gifts",
   "category.home": "Home",
+  "category.other": "Other",
   "list.empty": "Nothing here yet",
   "cta.question": "Want to send someone on quests?",
   "cta.action": "Make your own quest",
@@ -71,7 +72,7 @@ export const en = {
   "editor.mapSearch": "Find a place on the map",
   "editor.placeSearchPressEnter": "No suggestions. Press Enter for a full search.",
   "editor.placeSearchEmpty": "Nothing found by that name.",
-  "editor.placeHint": "Search above the map or click it to move the pin",
+  "editor.placeHint": "Type an address or click the map to move the pin",
   "editor.placeSearching": "Searching…",
   "editor.placeSearchFailed":
     "Place search isn't answering right now. Click the map to set the pin instead.",

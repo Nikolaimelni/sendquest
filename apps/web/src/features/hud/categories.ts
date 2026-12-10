@@ -7,6 +7,7 @@ import {
   Heart,
   House,
   type LucideIcon,
+  MapPin,
   Shirt,
   Utensils,
 } from "lucide-react";
@@ -21,6 +22,7 @@ export const CATEGORY_ICON: Record<Category, LucideIcon> = {
   love: Heart,
   gift: Gift,
   home: House,
+  other: MapPin,
 };
 
 export const CATEGORY_LABEL: Record<Category, TextKey> = {
@@ -32,4 +34,5 @@ export const CATEGORY_LABEL: Record<Category, TextKey> = {
   love: "category.love",
   gift: "category.gift",
   home: "category.home",
+  other: "category.other",
 };

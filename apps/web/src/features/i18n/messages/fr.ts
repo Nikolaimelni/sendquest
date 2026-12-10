@@ -15,6 +15,7 @@ export const fr = {
   "category.love": "Amour",
   "category.gift": "Cadeaux",
   "category.home": "Maison",
+  "category.other": "Autre",
   "list.empty": "Rien ici pour l'instant",
   "cta.question": "Envie d'envoyer quelqu'un en mission ?",
   "cta.action": "Crée ta propre quête",
@@ -75,7 +76,7 @@ export const fr = {
   "editor.placeSearchPressEnter":
     "Aucune suggestion. Appuie sur Entrée pour une recherche complète.",
   "editor.placeSearchEmpty": "Rien trouvé sous ce nom.",
-  "editor.placeHint": "Cherche au-dessus de la carte ou clique dessus pour déplacer l'épingle",
+  "editor.placeHint": "Tape une adresse ou clique sur la carte pour déplacer le repère",
   "editor.placeSearching": "Recherche…",
   "editor.placeSearchFailed":
     "La recherche de lieux ne répond pas. Clique sur la carte pour placer l'épingle.",

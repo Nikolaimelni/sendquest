@@ -1,21 +1,36 @@
 import type { LngLat } from "@sendquest/shared/geo";
+import { PLACE_NAME_MAX } from "@sendquest/shared/pack";
 import type { Place, Suggestion } from "@sendquest/shared/place";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useI18n } from "../i18n/I18nProvider.tsx";
+import { inputClass } from "./Field.tsx";
 import { resolvePlace, searchPlaces, suggestPlaces } from "./places.ts";
+
+type FieldMode = {
+  id: string;
+  value: string;
+  onChange: (text: string) => void;
+  invalid: boolean;
+};
 
 type Props = {
   near: () => LngLat;
   label: string;
   onPick: (place: Place) => void;
+  field?: FieldMode;
 };
 
-export function PlaceSearch({ near: getNear, label, onPick }: Props) {
+export function PlaceSearch({ near: getNear, label, onPick, field }: Props) {
   const { t, locale } = useI18n();
-  const inputId = useId();
-  const [text, setText] = useState("");
+  const ownId = useId();
+  const [ownText, setOwnText] = useState("");
+  const text = field ? field.value : ownText;
+  const setText = field ? field.onChange : setOwnText;
+  const inputId = field ? field.id : ownId;
+  // A field opens with a saved name; looking that up on every quest switch would waste the quota.
+  const [edited, setEdited] = useState(!field);
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [open, setOpen] = useState(false);
@@ -32,7 +47,7 @@ export function PlaceSearch({ near: getNear, label, onPick }: Props) {
   const suggestions = useQuery({
     queryKey: ["places", "suggest", query, locale, ...nearKey],
     queryFn: () => suggestPlaces(query, near, locale),
-    enabled: query.length >= 3 && submitted !== typed,
+    enabled: edited && query.length >= 3 && submitted !== typed,
     staleTime: 5 * 60_000,
     retry: false,
   });
@@ -65,7 +80,10 @@ export function PlaceSearch({ near: getNear, label, onPick }: Props) {
     setPickFailed(!place);
     if (!place) return;
     onPick(place);
-    setText("");
+    if (field) {
+      setEdited(false);
+      setOpen(false);
+    } else setText("");
     setQuery("");
     setSubmitted("");
   };
@@ -78,17 +96,28 @@ export function PlaceSearch({ near: getNear, label, onPick }: Props) {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      <label htmlFor={inputId} className="sr-only">
-        {label}
-      </label>
-      <div className="flex items-center gap-2 border border-white/15 bg-ink-950/90 px-3 backdrop-blur-sm focus-within:border-pink-400">
-        <Search aria-hidden size={16} className="text-white/50" />
+      {!field && (
+        <label htmlFor={inputId} className="sr-only">
+          {label}
+        </label>
+      )}
+      <div
+        className={
+          field
+            ? "relative"
+            : "flex items-center gap-2 border border-white/15 bg-ink-950/90 px-3 backdrop-blur-sm focus-within:border-pink-400"
+        }
+      >
+        {!field && <Search aria-hidden size={16} className="text-white/50" />}
         <input
           id={inputId}
-          type="search"
+          type={field ? "text" : "search"}
           value={text}
+          maxLength={field ? PLACE_NAME_MAX : undefined}
+          aria-invalid={field?.invalid}
           onChange={(e) => {
             setText(e.target.value);
+            setEdited(true);
             setOpen(true);
             setPickFailed(false);
           }}
@@ -99,9 +128,13 @@ export function PlaceSearch({ near: getNear, label, onPick }: Props) {
             setOpen(true);
             if (typed.length >= 2) setSubmitted(typed);
           }}
-          placeholder={label}
+          placeholder={field ? undefined : label}
           autoComplete="off"
-          className="w-full bg-transparent py-2 text-white outline-none placeholder:text-white/40"
+          className={
+            field
+              ? inputClass
+              : "w-full bg-transparent py-2 text-white outline-none placeholder:text-white/40"
+          }
         />
       </div>
       <p aria-live="polite" className="text-sm text-white/60">

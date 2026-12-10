@@ -10,6 +10,7 @@ export const CATEGORIES = [
   "love",
   "gift",
   "home",
+  "other",
 ] as const;
 
 export const categorySchema = z.enum(CATEGORIES);

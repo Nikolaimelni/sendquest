@@ -29,6 +29,7 @@ import { QuestMarker } from "../play/QuestMarker.tsx";
 import { clampPlaceName, nameToFill } from "./autoName.ts";
 import { newQuest, startViewQuery } from "./defaults.ts";
 import { Field, inputClass } from "./Field.tsx";
+import { GhostPin } from "./GhostPin.tsx";
 import { PlaceSearch } from "./PlaceSearch.tsx";
 import { placeNameAt } from "./places.ts";
 import { QuestFields } from "./QuestFields.tsx";
@@ -254,6 +255,7 @@ function PackEditor({ mode, initial, view }: EditorProps) {
               onMapClick={(at) => (selected ? moveSelectedTo(at) : addQuestAt(at))}
             />
           </div>
+          {map && <GhostPin map={map} mode={selected ? "move" : "add"} />}
           {map && (
             <div className="absolute inset-x-3 top-3 z-10 md:right-auto md:left-[calc(var(--hud-left)+20px)] md:w-96">
               <PlaceSearch
@@ -414,6 +416,17 @@ function PackEditor({ mode, initial, view }: EditorProps) {
               >
                 <QuestFields
                   index={selectedIndex}
+                  near={() => {
+                    const c = map?.getCenter() ?? selected;
+                    return { lng: c.lng, lat: c.lat };
+                  }}
+                  onPlacePick={(place) => {
+                    map?.flyTo({
+                      center: [place.lng, place.lat],
+                      zoom: Math.max(map.getZoom(), 16),
+                    });
+                    moveSelectedTo(place, place.name);
+                  }}
                   control={control}
                   register={register}
                   errors={{

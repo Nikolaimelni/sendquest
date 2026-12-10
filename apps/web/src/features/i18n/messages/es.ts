@@ -15,6 +15,7 @@ export const es = {
   "category.love": "Amor",
   "category.gift": "Regalos",
   "category.home": "Casa",
+  "category.other": "Otros",
   "list.empty": "Aún no hay nada aquí",
   "cta.question": "¿Quieres mandar a alguien de misión?",
   "cta.action": "Crea tu propia misión",
@@ -74,7 +75,7 @@ export const es = {
   "editor.mapSearch": "Buscar un lugar en el mapa",
   "editor.placeSearchPressEnter": "Sin sugerencias. Pulsa Intro para una búsqueda completa.",
   "editor.placeSearchEmpty": "No hay nada con ese nombre.",
-  "editor.placeHint": "Busca encima del mapa o haz clic en él para mover el pin",
+  "editor.placeHint": "Escribe una dirección o haz clic en el mapa para mover el pin",
   "editor.placeSearching": "Buscando…",
   "editor.placeSearchFailed":
     "La búsqueda de lugares no responde ahora. Haz clic en el mapa para colocar el pin.",
