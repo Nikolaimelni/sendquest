@@ -108,7 +108,11 @@ export function PlaceSearch({ near: getNear, label, onPick }: Props) {
         {status && <span className="mt-1 block bg-ink-950/90 px-3 py-1.5">{status}</span>}
       </p>
       {open && active?.data && active.data.length > 0 && (
-        <ul className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto border border-white/10 bg-ink-900 shadow-2xl">
+        // Safari never focuses a clicked button, so the input's blur would close the list before the click lands.
+        <ul
+          onMouseDown={(e) => e.preventDefault()}
+          className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto border border-white/10 bg-ink-900 shadow-2xl"
+        >
           {active.data.map((place) => (
             <li key={place.key}>
               <button

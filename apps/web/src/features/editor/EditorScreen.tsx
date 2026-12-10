@@ -13,7 +13,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from "lucide-react";
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { type FieldErrors, useFieldArray, useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { ErrorScreen } from "../../app/RouteStatus.tsx";
@@ -104,6 +104,7 @@ function PackEditor({ mode, initial, view }: EditorProps) {
   const create = useCreatePack();
   const update = useUpdatePack();
   const [map, setMap] = useState<MapLibreMap | null>(null);
+  const sequentialHintId = useId();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [shareOpen, setShareOpen] = useState(mode.kind === "edit" && mode.justCreated);
   const [savedAt, setSavedAt] = useState<number | null>(null);
@@ -245,12 +246,14 @@ function PackEditor({ mode, initial, view }: EditorProps) {
       }
       map={
         <>
-          <GameMap
-            initialView={view}
-            panelWidth={PANEL_WIDTH}
-            onReady={setMap}
-            onMapClick={(at) => (selected ? moveSelectedTo(at) : addQuestAt(at))}
-          />
+          <div className="h-full w-full [&_.maplibregl-canvas-container.maplibregl-interactive]:cursor-crosshair! [&_.maplibregl-canvas-container.maplibregl-interactive:active]:cursor-grabbing!">
+            <GameMap
+              initialView={view}
+              panelWidth={PANEL_WIDTH}
+              onReady={setMap}
+              onMapClick={(at) => (selected ? moveSelectedTo(at) : addQuestAt(at))}
+            />
+          </div>
           {map && (
             <div className="absolute inset-x-3 top-3 z-10 md:right-auto md:left-[calc(var(--hud-left)+20px)] md:w-96">
               <PlaceSearch
@@ -313,27 +316,6 @@ function PackEditor({ mode, initial, view }: EditorProps) {
                   />
                 )}
               </Field>
-              <div className="col-span-2">
-                <Field label={t("editor.brief")}>
-                  {(id) => (
-                    <textarea
-                      id={id}
-                      {...register("brief")}
-                      rows={2}
-                      maxLength={500}
-                      className={`${inputClass} resize-none`}
-                    />
-                  )}
-                </Field>
-              </div>
-              <label className="col-span-2 flex cursor-pointer items-center gap-3 text-white/90">
-                <input
-                  type="checkbox"
-                  {...register("sequential")}
-                  className="size-4 accent-pink-400"
-                />
-                {t("editor.sequential")}
-              </label>
             </section>
 
             <section>
@@ -441,6 +423,32 @@ function PackEditor({ mode, initial, view }: EditorProps) {
                 />
               </section>
             )}
+
+            <section className="space-y-3">
+              <Field label={t("editor.brief")}>
+                {(id) => (
+                  <textarea
+                    id={id}
+                    {...register("brief")}
+                    rows={2}
+                    maxLength={500}
+                    className={`${inputClass} resize-none`}
+                  />
+                )}
+              </Field>
+              <label className="flex cursor-pointer items-center gap-3 text-white/90">
+                <input
+                  type="checkbox"
+                  {...register("sequential")}
+                  aria-describedby={sequentialHintId}
+                  className="size-4 accent-pink-400"
+                />
+                {t("editor.sequential")}
+              </label>
+              <p id={sequentialHintId} className="-mt-1 pl-7 text-sm text-white/60">
+                {t("editor.sequentialHint")}
+              </p>
+            </section>
           </div>
 
           <div className="space-y-2 pt-4">
