@@ -48,7 +48,7 @@ export function HudShell({
           </aside>
         )}
         {mobileStrip && (
-          <div className="absolute inset-x-0 top-0 z-10 md:hidden">{mobileStrip}</div>
+          <div className="absolute inset-x-0 top-0 z-20 md:hidden">{mobileStrip}</div>
         )}
         {children}
       </div>

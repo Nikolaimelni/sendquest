@@ -39,7 +39,7 @@ export function TopBar<T extends string>({ tabs, active, onSelect, cycleHints }:
                   type="button"
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => onSelect?.(tab.id)}
-                  className={`relative py-2 font-display text-[15px] font-bold uppercase transition-colors outline-none focus-visible:text-pink-300 md:text-2xl md:tracking-wide ${
+                  className={`relative py-2 font-display text-lg font-bold uppercase transition-colors outline-none focus-visible:text-pink-300 md:text-2xl md:tracking-wide ${
                     isActive ? "text-pink-400" : "text-white hover:text-pink-200"
                   }`}
                 >

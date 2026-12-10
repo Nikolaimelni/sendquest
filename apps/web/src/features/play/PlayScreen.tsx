@@ -11,12 +11,22 @@ import {
 import { questStatuses, rewardAmount, rewardTotals } from "@sendquest/shared/progress";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import {
+  Check,
+  ChevronDown,
+  Crosshair,
+  Flag,
+  List,
+  type LucideIcon,
+  Navigation,
+  X,
+} from "lucide-react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useState } from "react";
 import { ErrorScreen } from "../../app/RouteStatus.tsx";
 import { CategoryRail } from "../hud/CategoryRail.tsx";
 import { ControlPrompts, type Prompt } from "../hud/ControlPrompts.tsx";
-import { CATEGORY_LABEL } from "../hud/categories.ts";
+import { CATEGORY_ICON, CATEGORY_LABEL } from "../hud/categories.ts";
 import { HudShell } from "../hud/HudShell.tsx";
 import { KeyCap } from "../hud/KeyCap.tsx";
 import { type Gain, RewardCounter } from "../hud/Reward.tsx";
@@ -76,6 +86,7 @@ function PlayView({ pack }: { pack: PackView }) {
   } | null>(null);
   const [gain, setGain] = useState<Gain | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const tab: PlayTab = search.tab;
   const category: Category | null = search.cat ?? null;
@@ -161,8 +172,11 @@ function PlayView({ pack }: { pack: PackView }) {
     requestLocation({ onProblem: showGeoProblem });
   };
 
+  const backToMap = () => void navigate({ search: (prev) => ({ ...prev, tab: "map" }) });
+
   const exit = () => {
-    if (tab !== "map") return void navigate({ search: (prev) => ({ ...prev, tab: "map" }) });
+    if (filtersOpen) return setFiltersOpen(false);
+    if (tab !== "map") return backToMap();
     if (selected) select(null);
   };
 
@@ -180,11 +194,19 @@ function PlayView({ pack }: { pack: PackView }) {
   };
 
   const prompts: Prompt[] = [
-    { id: "recenter", label: t("prompt.recenter"), keyLabel: "R", onPress: recenter },
+    {
+      id: "recenter",
+      label: t("prompt.recenter"),
+      keyLabel: "R",
+      icon: Crosshair,
+      onPress: recenter,
+    },
     {
       id: "complete",
       label: t("prompt.complete"),
       keyLabel: "C",
+      icon: Check,
+      hint: t("howto.complete"),
       onPress: completeSelected,
       disabled: !canComplete,
     },
@@ -192,10 +214,18 @@ function PlayView({ pack }: { pack: PackView }) {
       id: "destination",
       label: t("prompt.destination"),
       keyLabel: "D",
+      icon: Flag,
+      hint: t("howto.destination"),
       onPress: setDestination,
       disabled: !selected,
     },
-    { id: "exit", label: t("prompt.exit"), keyLabel: "Esc", onPress: exit },
+    {
+      id: "exit",
+      label: t("prompt.exit"),
+      keyLabel: "Esc",
+      icon: X,
+      onPress: exit,
+    },
   ];
 
   useControls([
@@ -218,15 +248,11 @@ function PlayView({ pack }: { pack: PackView }) {
     />
   );
 
-  const rail = (layout: "column" | "row") => (
-    <CategoryRail
-      active={category}
-      present={present}
-      layout={layout}
-      onLocate={locate}
-      onSelect={(cat) => void navigate({ search: (prev) => ({ ...prev, cat: cat ?? undefined }) })}
-    />
-  );
+  const filterBy = (cat: Category | null) => {
+    setFiltersOpen(false);
+    void navigate({ search: (prev) => ({ ...prev, cat: cat ?? undefined }) });
+  };
+  const FilterIcon: LucideIcon = category ? CATEGORY_ICON[category] : List;
 
   return (
     <HudShell
@@ -248,7 +274,10 @@ function PlayView({ pack }: { pack: PackView }) {
             initialView={viewOf(pack.quests, WORLD_VIEW)}
             panelWidth={PANEL_WIDTH}
             onReady={setMap}
-            onMapClick={() => select(null)}
+            onMapClick={() => {
+              setFiltersOpen(false);
+              select(null);
+            }}
           />
           {map && (
             <>
@@ -292,7 +321,14 @@ function PlayView({ pack }: { pack: PackView }) {
       }
       side={
         <>
-          <div className="self-start">{rail("column")}</div>
+          <div className="self-start">
+            <CategoryRail
+              active={category}
+              present={present}
+              onLocate={locate}
+              onSelect={filterBy}
+            />
+          </div>
           <QuestPanel
             heading={category ? t(CATEGORY_LABEL[category]) : t("rail.story")}
             quests={visible}
@@ -302,29 +338,54 @@ function PlayView({ pack }: { pack: PackView }) {
           />
         </>
       }
-      bottomBar={isDesktop ? undefined : <ControlPrompts prompts={prompts} />}
+      bottomBar={isDesktop ? undefined : <ControlPrompts prompts={prompts} touch />}
       mobileStrip={
         <div className="bg-ink-900/85 backdrop-blur">
-          {rail("row")}
-          <ul className="flex gap-2 overflow-x-auto px-3 pt-1 pb-2">
-            {visible.map((quest) => (
-              <li key={quest.id}>
-                <button
-                  ref={quest === selected ? bringIntoView : undefined}
-                  type="button"
-                  aria-current={quest === selected ? "true" : undefined}
-                  onClick={() => select(quest.id)}
-                  className={`block max-w-64 truncate px-3 py-1.5 text-sm ${quest === selected ? "bg-white text-ink-900" : "bg-white/10"}`}
-                >
-                  {quest.title}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="flex items-center gap-2 px-3 py-2">
+            <button
+              type="button"
+              aria-label={`${t("editor.category")}: ${category ? t(CATEGORY_LABEL[category]) : t("rail.story")}`}
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen((open) => !open)}
+              className={`flex h-9 shrink-0 items-center gap-1 px-2 ${filtersOpen ? "bg-white text-ink-900" : "bg-white/10"}`}
+            >
+              <FilterIcon aria-hidden size={20} strokeWidth={2.1} />
+              <ChevronDown aria-hidden size={14} />
+            </button>
+            <ul className="flex min-w-0 gap-2 overflow-x-auto">
+              {visible.map((quest) => (
+                <li key={quest.id}>
+                  <button
+                    ref={quest === selected ? bringIntoView : undefined}
+                    type="button"
+                    aria-current={quest === selected ? "true" : undefined}
+                    onClick={() => select(quest.id)}
+                    className={`block h-9 max-w-64 truncate px-3 text-sm ${quest === selected ? "bg-white text-ink-900" : "bg-white/10"}`}
+                  >
+                    {quest.title}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {filtersOpen && (
+            <CategoryRail active={category} present={present} layout="grid" onSelect={filterBy} />
+          )}
         </div>
       }
     >
-      <div className="pointer-events-none absolute top-30 right-4 z-10 md:top-6 md:right-8">
+      {!isDesktop && (
+        <button
+          type="button"
+          aria-label={t("rail.locate")}
+          onClick={locate}
+          className="absolute top-16 left-3 z-10 grid size-10 place-items-center rounded-full bg-ink-900/90 text-white shadow-lg ring-1 ring-white/10"
+        >
+          <Navigation aria-hidden size={18} />
+        </button>
+      )}
+
+      <div className="pointer-events-none absolute top-16 right-3 z-10 md:top-6 md:right-8">
         <RewardCounter
           totals={rewardTotals(pack.quests)}
           label={t("tab.progress")}
@@ -333,7 +394,7 @@ function PlayView({ pack }: { pack: PackView }) {
         />
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-3 p-3 pb-11 md:inset-x-auto md:right-8 md:bottom-8 md:p-0">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-3 p-3 pb-11 *:pointer-events-auto md:inset-x-auto md:right-8 md:bottom-8 md:p-0">
         {!isDesktop && !flash && card}
         {isDesktop && <ControlPrompts prompts={prompts} />}
       </div>
@@ -347,16 +408,23 @@ function PlayView({ pack }: { pack: PackView }) {
         </p>
       )}
 
-      {tab === "pair" && <LetterPanel pack={pack} />}
+      {tab === "pair" && <LetterPanel pack={pack} onClose={backToMap} />}
       {tab === "brief" && (
         <HowToPanel
+          touch={!isDesktop}
+          onClose={backToMap}
           controls={[
-            ...prompts.map((p) => ({ key: p.keyLabel, label: p.label })),
-            { key: "Q / E", label: t("howto.switchTabs") },
+            ...prompts.map((p) => ({
+              key: p.keyLabel,
+              icon: p.icon,
+              label: p.label,
+              hint: p.hint,
+            })),
+            { key: "Q / E", icon: null, label: t("howto.switchTabs") },
           ]}
         />
       )}
-      {tab === "progress" && <ProgressPanel pack={pack} />}
+      {tab === "progress" && <ProgressPanel pack={pack} onClose={backToMap} />}
 
       {flash && (
         <CompleteFlash

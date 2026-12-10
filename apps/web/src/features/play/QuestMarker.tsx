@@ -41,11 +41,11 @@ export function QuestMarker({
         isSelected ? "scale-110" : "hover:scale-105"
       } ${status === "locked" ? "opacity-60" : ""}`}
     >
-      {(isSelected || isDestination) && (
+      {isDestination && (
         <svg
           aria-hidden
           viewBox="0 0 80 80"
-          className={`absolute -left-[19px] -top-[17px] size-20 ${isDestination ? "text-pink-400" : "text-white"} motion-safe:animate-[spin_9s_linear_infinite]`}
+          className="absolute -left-[19px] -top-[17px] size-20 text-pink-400"
         >
           <circle
             cx="40"
@@ -66,7 +66,9 @@ export function QuestMarker({
       >
         <path
           d="M21 1.5C10.2 1.5 1.5 10 1.5 20.6c0 13.4 16.3 27.3 18.4 29a1.7 1.7 0 0 0 2.2 0c2.1-1.7 18.4-15.6 18.4-29C40.5 10 31.8 1.5 21 1.5Z"
-          className={status === "done" ? "fill-ink-700" : "fill-ink-900"}
+          className={
+            isSelected ? "fill-pink-300" : status === "done" ? "fill-ink-700" : "fill-ink-900"
+          }
           stroke="white"
           strokeOpacity="0.85"
           strokeWidth="2"
@@ -76,14 +78,14 @@ export function QuestMarker({
         aria-hidden
         size={20}
         strokeWidth={2.2}
-        className="absolute left-[11px] top-[11px] text-pink-300"
+        className={`absolute left-[11px] top-[11px] ${isSelected ? "text-ink-950" : "text-pink-300"}`}
       />
       {badge && (
         <span
           aria-hidden
-          className={`absolute -right-2 -top-1.5 grid size-[18px] place-items-center rounded-full ring-2 ring-ink-900 ${badge.className}`}
+          className={`absolute -right-2.5 -top-2 z-10 grid size-[22px] place-items-center rounded-full ring-2 ring-white ${badge.className}`}
         >
-          <badge.Icon size={10} strokeWidth={3} />
+          <badge.Icon size={13} strokeWidth={3} />
         </span>
       )}
     </button>

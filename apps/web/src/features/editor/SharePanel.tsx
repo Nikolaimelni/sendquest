@@ -65,7 +65,7 @@ export function SharePanel({ packId, editToken, toName, onClose }: Props) {
       <button
         type="button"
         onClick={() => dialog.current?.close()}
-        aria-label={t("share.close")}
+        aria-label={t("common.close")}
         className="absolute top-3 right-3 p-1 text-white/60 hover:text-white"
       >
         <X size={20} />

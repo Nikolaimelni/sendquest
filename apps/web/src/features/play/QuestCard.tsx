@@ -23,7 +23,7 @@ export function QuestCard({ quest, status, fromName, step, distanceMeters }: Pro
   const { t, distance } = useI18n();
   const tag = TAG[status];
   const Icon = CATEGORY_ICON[quest.category];
-  const directions = `https://www.openstreetmap.org/directions?route=%3B${quest.lat}%2C${quest.lng}`;
+  const directions = `https://www.google.com/maps/dir/?api=1&destination=${quest.lat},${quest.lng}`;
 
   return (
     <article

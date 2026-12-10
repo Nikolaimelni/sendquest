@@ -68,18 +68,18 @@ export function RewardCounter({ totals, label, gain, onGainShown }: CounterProps
       <output
         aria-label={label}
         aria-live="polite"
-        className="flex flex-col items-end gap-2 font-display text-[40px] font-bold leading-none text-white [text-shadow:0_2px_6px_rgb(16_20_42/0.7)]"
+        className="flex flex-col items-end gap-1.5 font-display text-2xl font-bold md:gap-2 md:text-[40px] leading-none text-white [text-shadow:0_2px_6px_rgb(16_20_42/0.7)]"
       >
         {totals.map(({ kind, amount }) => {
           const { Icon, tone, fill } = REWARD_LOOK[kind];
           return (
-            <span key={kind} className="flex items-center gap-3">
+            <span key={kind} className="flex items-center gap-2 md:gap-3">
               <span aria-hidden className={`tabular-nums ${kind === "cash" ? tone : ""}`}>
                 {figure(kind, amount)}
               </span>
               <span className="sr-only">{text(kind, amount)}</span>
-              <span className="grid size-10 place-items-center rounded-full bg-ink-900/90 shadow-lg ring-1 ring-white/10">
-                <Icon aria-hidden size={20} className={`${tone} ${fill}`} />
+              <span className="grid size-7 place-items-center rounded-full bg-ink-900/90 shadow-lg ring-1 ring-white/10 md:size-10">
+                <Icon aria-hidden className={`size-3.5 md:size-5 ${tone} ${fill}`} />
               </span>
             </span>
           );
@@ -90,11 +90,13 @@ export function RewardCounter({ totals, label, gain, onGainShown }: CounterProps
           key={gain.id}
           aria-hidden
           onAnimationEnd={onGainShown}
-          className={`absolute top-full right-0 mt-2 flex items-center gap-1.5 whitespace-nowrap font-display text-3xl font-bold uppercase tracking-wide [text-shadow:0_2px_6px_rgb(16_20_42/0.8)] motion-safe:animate-[gain-pop_2.6s_ease-out_forwards] motion-reduce:animate-[gain-fade_2.6s_linear_forwards] ${gainLook.tone}`}
+          className={`absolute top-full right-0 mt-2 flex items-center gap-1.5 whitespace-nowrap font-display text-xl font-bold uppercase md:text-3xl tracking-wide [text-shadow:0_2px_6px_rgb(16_20_42/0.8)] motion-safe:animate-[gain-pop_2.6s_ease-out_forwards] motion-reduce:animate-[gain-fade_2.6s_linear_forwards] ${gainLook.tone}`}
         >
           +{figure(gain.kind, gain.amount)}
           {gain.kind === "respect" && <span>{t("reward.kind.respect")}</span>}
-          {gain.kind === "hearts" && <gainLook.Icon size={26} className={gainLook.fill} />}
+          {gain.kind === "hearts" && (
+            <gainLook.Icon aria-hidden className={`size-5 md:size-[26px] ${gainLook.fill}`} />
+          )}
         </p>
       )}
     </div>

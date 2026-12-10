@@ -1,14 +1,18 @@
+import type { LucideIcon } from "lucide-react";
+
 export type Prompt = {
   id: string;
   label: string;
   keyLabel: string;
+  icon: LucideIcon;
+  hint?: string;
   onPress: () => void;
   disabled?: boolean;
 };
 
-type Props = { prompts: readonly Prompt[] };
+type Props = { prompts: readonly Prompt[]; touch?: boolean };
 
-export function ControlPrompts({ prompts }: Props) {
+export function ControlPrompts({ prompts, touch = false }: Props) {
   return (
     <ul className="grid grid-cols-4 gap-1 md:flex md:flex-col md:items-end md:gap-2.5">
       {prompts.map((prompt) => (
@@ -24,7 +28,7 @@ export function ControlPrompts({ prompts }: Props) {
               {prompt.label}
             </span>
             <span className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-white bg-ink-900/85 font-sans text-[10px] font-bold [text-shadow:none] group-focus-visible:border-pink-400 md:size-[30px] md:text-[11px]">
-              {prompt.keyLabel}
+              {touch ? <prompt.icon aria-hidden size={14} strokeWidth={2.6} /> : prompt.keyLabel}
             </span>
           </button>
         </li>

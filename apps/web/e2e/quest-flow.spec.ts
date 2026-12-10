@@ -30,7 +30,7 @@ test("a creator sends a quest and the player completes it", async ({ page }) => 
   expect(editLink).toMatch(/\/edit\/[\w-]{11}#[\w-]{32}$/);
 
   await page.goto(await playLink.inputValue());
-  await expect(page.getByRole("heading", { name: "Story" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "All quests" })).toBeVisible();
   await page.getByRole("button", { name: "Get her coffee" }).first().click();
   await expect(page.getByRole("heading", { name: "Get her coffee" })).toBeVisible();
   await expect(page.getByText("Max will appreciate this")).toBeVisible();
@@ -79,6 +79,7 @@ test("on a phone the player can find themselves and filter quests", async ({ pag
 
   await page.goto(`/play/${id}`);
   await expect(page.getByRole("button", { name: "My location" })).toBeVisible();
+  await page.getByRole("button", { name: "Category" }).click();
   await page.getByRole("button", { name: "Fitness" }).click();
   await expect(page.getByRole("button", { name: "Morning run" }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Get her coffee" })).toHaveCount(0);
