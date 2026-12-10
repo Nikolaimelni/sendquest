@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 
 export function Clock() {
-  const { locale } = useI18n();
+  const { intlLocale } = useI18n();
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -10,7 +10,7 @@ export function Clock() {
     return () => clearInterval(id);
   }, []);
 
-  const text = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" })
+  const text = new Intl.DateTimeFormat(intlLocale, { hour: "numeric", minute: "2-digit" })
     .format(now)
     .toLowerCase();
 

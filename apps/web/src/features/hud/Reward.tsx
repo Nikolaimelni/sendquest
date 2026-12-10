@@ -10,10 +10,10 @@ export const REWARD_LOOK: Record<RewardKind, { Icon: LucideIcon; tone: string; f
 };
 
 export function useRewardText() {
-  const { tn, locale } = useI18n();
+  const { tn, intlLocale } = useI18n();
   return (kind: RewardKind, amount: number) =>
     kind === "cash"
-      ? new Intl.NumberFormat(locale, {
+      ? new Intl.NumberFormat(intlLocale, {
           style: "currency",
           currency: "EUR",
           maximumFractionDigits: 0,
@@ -22,10 +22,10 @@ export function useRewardText() {
 }
 
 export function useRewardFigure() {
-  const { locale } = useI18n();
+  const { intlLocale } = useI18n();
   const text = useRewardText();
   return (kind: RewardKind, amount: number) =>
-    kind === "cash" ? text("cash", amount) : new Intl.NumberFormat(locale).format(amount);
+    kind === "cash" ? text("cash", amount) : new Intl.NumberFormat(intlLocale).format(amount);
 }
 
 type AmountProps = { kind: RewardKind; amount: number; plus?: boolean; iconSize?: number };

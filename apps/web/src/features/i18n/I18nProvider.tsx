@@ -2,6 +2,7 @@ import { createContext, type ReactNode, use, useEffect, useState } from "react";
 import {
   detectLocale,
   formatDistance,
+  intlLocale,
   isLocale,
   type Locale,
   translate,
@@ -33,6 +34,7 @@ function initialLocale(): Locale {
 function makeI18n(locale: Locale, setLocale: (next: Locale) => void) {
   return {
     locale,
+    intlLocale: intlLocale(locale),
     setLocale,
     t: (key: TextKey, vars?: Vars) => translate(locale, key, vars),
     tn: (key: PluralKey, count: number, vars?: Vars) => translatePlural(locale, key, count, vars),
@@ -50,7 +52,7 @@ export function I18nProvider({ children }: Props) {
   const [locale, setLocaleState] = useState(initialLocale);
 
   useEffect(() => {
-    document.documentElement.lang = locale;
+    document.documentElement.lang = intlLocale(locale);
   }, [locale]);
 
   const setLocale = (next: Locale) => {

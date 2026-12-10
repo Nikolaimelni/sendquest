@@ -53,11 +53,11 @@ export function HowToPanel({ controls }: { controls: readonly Control[] }) {
 }
 
 export function ProgressPanel({ pack }: { pack: PackView }) {
-  const { t, locale } = useI18n();
+  const { t, intlLocale } = useI18n();
   const rewardText = useRewardText();
   const done = pack.quests.filter((q) => q.completedAt).length;
   const total = pack.quests.length;
-  const earned = new Intl.ListFormat(locale).format(
+  const earned = new Intl.ListFormat(intlLocale).format(
     rewardTotals(pack.quests).map(({ kind, amount }) => rewardText(kind, amount)),
   );
   const statuses = questStatuses(pack.quests, pack.sequential);

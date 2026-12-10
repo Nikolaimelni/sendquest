@@ -79,6 +79,10 @@ describe("translatePlural", () => {
   test("treats zero as singular in French", () => {
     expect(translatePlural("fr", "reward.count.hearts", 0)).toBe("0 cœur");
   });
+
+  test("follows Portugal, not Brazil, for zero in Portuguese", () => {
+    expect(translatePlural("pt", "reward.count.hearts", 0)).toBe("0 corações");
+  });
 });
 
 describe("formatDistance", () => {
