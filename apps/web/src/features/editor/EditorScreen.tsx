@@ -121,7 +121,7 @@ function PackEditor({ mode, initial, view }: EditorProps) {
   const values = useWatch({ control, name: "quests" });
   const toName = useWatch({ control, name: "toName" });
 
-  const selected = values[selectedIndex] ?? null;
+  const selected = quests.fields[selectedIndex] ? (values[selectedIndex] ?? null) : null;
   const progressById = new Map<string, string | null>(
     mode.kind === "edit" ? mode.pack.quests.map((q) => [q.id, q.completedAt]) : [],
   );

@@ -36,7 +36,10 @@ export function QuestFields({ index, near, onPlacePick, control, register, error
           control={control}
           name={`${base}.category`}
           render={({ field }) => (
-            <div className="grid grid-cols-8 gap-1" role="radiogroup">
+            <div
+              className="grid grid-cols-5 gap-1 md:auto-cols-fr md:grid-flow-col md:grid-cols-none"
+              role="radiogroup"
+            >
               {CATEGORIES.map((category) => {
                 const Icon = CATEGORY_ICON[category];
                 const checked = field.value === category;
