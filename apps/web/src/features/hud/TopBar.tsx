@@ -12,7 +12,7 @@ type Props<T extends string> = {
 };
 
 const keepInView = (tab: HTMLElement | null) =>
-  tab?.scrollIntoView({ inline: "center", block: "nearest" });
+  tab?.scrollIntoView({ inline: "nearest", block: "nearest" });
 
 export function TopBar<T extends string>({ tabs, active, onSelect, cycleHints }: Props<T>) {
   return (
@@ -21,7 +21,7 @@ export function TopBar<T extends string>({ tabs, active, onSelect, cycleHints }:
         <Clock />
       </div>
       <nav
-        className="flex min-w-0 flex-1 items-center justify-center-safe gap-6 overflow-x-auto overflow-y-hidden [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,transparent,black_14px,black_calc(100%-14px),transparent)]"
+        className={`flex min-w-0 flex-1 items-center justify-center-safe gap-6 ${tabs.length === 1 ? "max-md:absolute max-md:inset-x-16" : ""} scroll-px-3.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,transparent,black_14px,black_calc(100%-14px),transparent)]`}
         aria-label="Sections"
       >
         {cycleHints && (
@@ -43,7 +43,9 @@ export function TopBar<T extends string>({ tabs, active, onSelect, cycleHints }:
                     isActive ? "text-pink-400" : "text-white hover:text-pink-200"
                   }`}
                 >
-                  <span className="block max-w-44 truncate md:max-w-80">{tab.label}</span>
+                  <span className="block whitespace-nowrap md:max-w-80 md:truncate">
+                    {tab.label}
+                  </span>
                   <span
                     aria-hidden
                     className={`absolute inset-x-0 bottom-0 h-[3px] bg-pink-400 transition-transform ${
@@ -61,7 +63,7 @@ export function TopBar<T extends string>({ tabs, active, onSelect, cycleHints }:
           </span>
         )}
       </nav>
-      <div className="flex shrink-0 justify-end md:w-40">
+      <div className="ml-auto flex shrink-0 justify-end md:w-40">
         <LanguageSelect />
       </div>
     </header>

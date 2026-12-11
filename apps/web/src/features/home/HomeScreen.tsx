@@ -1,7 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { startViewQuery } from "../editor/defaults.ts";
-import { Credits } from "../hud/Credits.tsx";
 import { HudShell } from "../hud/HudShell.tsx";
 import { TopBar } from "../hud/TopBar.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
@@ -18,7 +17,7 @@ export function HomeScreen() {
       map={<GameMap initialView={view} />}
     >
       <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-ink-950 from-30% via-ink-950/70 via-55% to-transparent to-80% md:bg-linear-to-r md:from-ink-950/95 md:from-20% md:via-ink-950/65 md:via-40% md:to-transparent md:to-65%" />
-      <section className="absolute inset-x-0 bottom-0 z-10 p-6 pb-14 md:inset-y-0 md:right-auto md:flex md:w-[600px] md:flex-col md:justify-center md:p-14">
+      <section className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-6 pb-14 *:pointer-events-auto md:inset-y-0 md:right-auto md:flex md:w-[600px] md:flex-col md:justify-center md:p-14">
         <h1 className="font-display text-6xl font-bold uppercase leading-none tracking-wide md:text-8xl">
           Send<span className="text-pink-400">quest</span>
         </h1>
@@ -41,10 +40,6 @@ export function HomeScreen() {
         >
           {t("home.start")}
         </Link>
-        <p className="mt-4 text-sm text-white/55 md:hidden">{t("footer.privacy")}</p>
-        <p className="mt-1 text-sm text-white/55 md:hidden">
-          <Credits />
-        </p>
       </section>
     </HudShell>
   );

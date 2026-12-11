@@ -56,7 +56,7 @@ export const it = {
   "reward.count.respect": { one: "{count} punto rispetto", other: "{count} punti rispetto" },
   "progress.allDone": "Tutto fatto. {from} ti deve un favore.",
   "progress.none": "Ancora niente di completato.",
-  "editor.titleNew": "Nuovo pacchetto di missioni",
+  "editor.titleNew": "Nuove missioni",
   "editor.titleEdit": "Modifica pacchetto",
   "editor.from": "Il tuo nome",
   "editor.to": "Il suo nome",

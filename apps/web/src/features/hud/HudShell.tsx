@@ -3,6 +3,9 @@ import type { CSSProperties, ReactNode } from "react";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { Credits } from "./Credits.tsx";
 
+// Height share of the mobile side sheet; keep in step with h-[58%] below.
+export const PHONE_SHEET = 0.58;
+
 type Props = {
   topBar: ReactNode;
   map: ReactNode;
@@ -57,16 +60,18 @@ export function HudShell({
           {bottomBar}
         </div>
       )}
-      <footer className="z-20 hidden h-11 shrink-0 md:flex items-center justify-center gap-4 border-t border-white/5 bg-ink-950 px-4 text-xs text-white/55">
-        <Link
-          to="/"
-          className="font-display text-sm font-bold uppercase tracking-[0.2em] text-white/80 hover:text-pink-300"
-        >
-          Sendquest
-        </Link>
-        <span aria-hidden>·</span>
-        <span>{t("footer.privacy")}</span>
-        <span aria-hidden>·</span>
+      <footer className="z-20 flex h-7 shrink-0 items-center justify-center gap-4 border-t border-white/5 bg-ink-950 px-4 text-[11px] text-white/45 md:h-11 md:text-xs md:text-white/55">
+        <span className="hidden items-center gap-4 md:flex">
+          <Link
+            to="/"
+            className="font-display text-sm font-bold uppercase tracking-[0.2em] text-white/80 hover:text-pink-300"
+          >
+            Sendquest
+          </Link>
+          <span aria-hidden>·</span>
+          <span>{t("footer.privacy")}</span>
+          <span aria-hidden>·</span>
+        </span>
         <Credits />
       </footer>
     </div>

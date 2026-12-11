@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { CATEGORY_ICON } from "../hud/categories.ts";
 import { RewardAmount, useRewardText } from "../hud/Reward.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
+import { MakeYourOwnLink } from "./MakeYourOwnLink.tsx";
 
 type SheetProps = { title: string; onClose: () => void; children: ReactNode };
 
@@ -16,9 +17,9 @@ function Sheet({ title, onClose, children }: SheetProps) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="absolute inset-0 z-20 overflow-y-auto bg-ink-950/70 p-4 backdrop-blur-sm md:p-10"
+      className="absolute inset-0 z-20 flex flex-col overflow-y-auto bg-ink-950/70 p-4 backdrop-blur-sm md:p-10"
     >
-      <section className="relative mx-auto max-w-2xl border-t-[3px] border-pink-400 bg-ink-900/95 p-6 shadow-2xl md:p-9">
+      <section className="relative mx-auto w-full max-w-2xl shrink-0 border-t-[3px] border-pink-400 bg-ink-900/95 p-6 shadow-2xl md:p-9">
         <button
           type="button"
           onClick={onClose}
@@ -30,6 +31,9 @@ function Sheet({ title, onClose, children }: SheetProps) {
         <h1 className="pr-8 font-display text-4xl font-bold uppercase tracking-wide">{title}</h1>
         <div className="mt-5 space-y-4 text-lg leading-relaxed text-white/90">{children}</div>
       </section>
+      <div className="mx-auto mt-auto w-full max-w-2xl shrink-0 pt-4 md:hidden">
+        <MakeYourOwnLink className="bg-ink-900/95" />
+      </div>
     </div>
   );
 }

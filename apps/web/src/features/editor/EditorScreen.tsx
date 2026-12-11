@@ -18,7 +18,7 @@ import { type FieldErrors, useFieldArray, useForm, useWatch } from "react-hook-f
 import type { z } from "zod";
 import { ErrorScreen } from "../../app/RouteStatus.tsx";
 import { CATEGORY_ICON } from "../hud/categories.ts";
-import { HudShell } from "../hud/HudShell.tsx";
+import { HudShell, PHONE_SHEET } from "../hud/HudShell.tsx";
 import { TopBar } from "../hud/TopBar.tsx";
 import { useI18n } from "../i18n/I18nProvider.tsx";
 import { GameMap, type InitialView, viewOf, WORLD_VIEW } from "../map/GameMap.tsx";
@@ -108,7 +108,7 @@ function PackEditor({ mode, initial, view }: EditorProps) {
   const sequentialHintId = useId();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [shareOpen, setShareOpen] = useState(mode.kind === "edit" && mode.justCreated);
-  const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [saved, setSaved] = useState(false);
   const [version, setVersion] = useState(mode.kind === "edit" ? mode.pack.updatedAt : "");
 
   const form = useForm<PackForm, unknown, PackInput>({
@@ -188,10 +188,21 @@ function PackEditor({ mode, initial, view }: EditorProps) {
     if (!placeName) void nameFromMap(quest.id, at);
   };
 
-  const addQuest = () => {
+  // The centre is often a pin already (picking a place flies there), so step right until clear.
+  const freeSpotNearCenter = (): LngLat => {
     const center = map?.getCenter() ?? initial.quests[0] ?? WORLD_VIEW.center;
+    if (!map) return { lng: center.lng, lat: center.lat };
+    const taken = getValues("quests").map((q) => map.project([q.lng, q.lat]));
+    const spot = map.project(center);
+    while (taken.some((p) => Math.abs(p.x - spot.x) < 40 && Math.abs(p.y - spot.y) < 40))
+      spot.x += 48;
+    const at = map.unproject(spot);
+    return { lng: at.lng, lat: at.lat };
+  };
+
+  const addQuest = () => {
     revealNext.current = true;
-    quests.append(newQuest({ lng: center.lng, lat: center.lat }, nextRewardKind()));
+    quests.append(newQuest(freeSpotNearCenter(), nextRewardKind()));
     setSelectedIndex(quests.fields.length);
   };
 
@@ -221,7 +232,7 @@ function PackEditor({ mode, initial, view }: EditorProps) {
         { id: mode.id, token: mode.token, version, input },
         {
           onSuccess: (pack) => {
-            setSavedAt(Date.now());
+            setSaved(true);
             setVersion(pack.updatedAt);
             form.reset(input);
           },
@@ -251,6 +262,7 @@ function PackEditor({ mode, initial, view }: EditorProps) {
             <GameMap
               initialView={view}
               panelWidth={PANEL_WIDTH}
+              phoneSheet={PHONE_SHEET}
               onReady={setMap}
               onMapClick={(at) => (selected ? moveSelectedTo(at) : addQuestAt(at))}
             />
@@ -472,7 +484,7 @@ function PackEditor({ mode, initial, view }: EditorProps) {
                   ? t("error.generic")
                   : formState.submitCount > 0 && quests.fields.length === 0
                     ? t("editor.needQuest")
-                    : savedAt && !formState.isDirty
+                    : saved && !formState.isDirty
                       ? t("editor.saved")
                       : ""}
             </p>

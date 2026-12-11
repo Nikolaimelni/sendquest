@@ -11,12 +11,16 @@ function CopyRow({ label, url }: { label: string; url: string }) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const resetTimer = useRef(0);
+
+  useEffect(() => () => clearTimeout(resetTimer.current), []);
 
   const copy = () =>
     navigator.clipboard.writeText(url).then(
       () => {
         setCopied(true);
-        setTimeout(() => setCopied(false), 1800);
+        clearTimeout(resetTimer.current);
+        resetTimer.current = window.setTimeout(() => setCopied(false), 1800);
       },
       () => input.current?.focus(),
     );

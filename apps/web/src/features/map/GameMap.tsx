@@ -43,11 +43,12 @@ export function viewOf(points: readonly LngLat[], fallback: InitialView): Initia
 type Props = {
   initialView: InitialView;
   panelWidth?: number;
+  phoneSheet?: number;
   onReady?: (map: MapLibreMap) => void;
   onMapClick?: (lngLat: LngLat) => void;
 };
 
-export function GameMap({ initialView, panelWidth, onReady, onMapClick }: Props) {
+export function GameMap({ initialView, panelWidth, phoneSheet, onReady, onMapClick }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const clickRef = useRef(onMapClick);
 
@@ -74,8 +75,14 @@ export function GameMap({ initialView, panelWidth, onReady, onMapClick }: Props)
     const narrow = !window.matchMedia(DESKTOP).matches;
     // Padding goes in before the first fit, or the frame is worked out for the full width.
     if (panelWidth && !narrow) map.setPadding({ left: panelWidth });
+    const underSheet = phoneSheet && narrow;
+    if (underSheet) map.setPadding({ bottom: container.clientHeight * phoneSheet });
     if ("bounds" in initialView) {
-      map.fitBounds(initialView.bounds, { padding: 120, maxZoom: 15.5, animate: false });
+      map.fitBounds(initialView.bounds, {
+        padding: underSheet ? 40 : 120,
+        maxZoom: 15.5,
+        animate: false,
+      });
     }
     map.addControl(
       new AttributionControl({ compact: narrow, customAttribution: PLACES_CREDIT }),
@@ -87,13 +94,18 @@ export function GameMap({ initialView, panelWidth, onReady, onMapClick }: Props)
       if (target instanceof Element && target.closest(".maplibregl-marker")) return;
       clickRef.current?.({ lng: e.lngLat.lng, lat: e.lngLat.lat });
     });
-    map.once("load", () => {
-      // Compact attribution starts expanded; fold it to the "i" like MapLibre does on drag.
-      container
-        .querySelector(".maplibregl-compact-show")
-        ?.classList.remove("maplibregl-compact-show");
-      onReady?.(map);
-    });
+    // Compact attribution opens expanded once the sources report in; fold it to the "i" right away
+    // instead of waiting for every tile, which on a slow phone leaves it over the page for seconds.
+    const foldAttribution = () => {
+      const shown = container.querySelector(".maplibregl-compact-show");
+      if (!shown) return;
+      shown.classList.remove("maplibregl-compact-show");
+      map.off("styledata", foldAttribution);
+      map.off("sourcedata", foldAttribution);
+    };
+    map.on("styledata", foldAttribution);
+    map.on("sourcedata", foldAttribution);
+    map.once("load", () => onReady?.(map));
     map.once("remove", () => removedMaps.add(map));
     return () => map.remove();
   }, []);

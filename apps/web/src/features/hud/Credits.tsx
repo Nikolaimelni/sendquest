@@ -6,8 +6,6 @@ const linkClass = "text-white/80 underline-offset-4 hover:text-pink-300 hover:un
 export function Credits() {
   return (
     <span>
-      Nikolai Melnichenko
-      <span aria-hidden> · </span>
       <a href={SITE} target="_blank" rel="author noreferrer" className={linkClass}>
         nikolaidev.online
       </a>

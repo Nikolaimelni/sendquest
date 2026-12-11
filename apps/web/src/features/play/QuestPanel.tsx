@@ -1,9 +1,9 @@
 import type { QuestId, QuestView } from "@sendquest/shared/pack";
 import type { QuestStatus } from "@sendquest/shared/progress";
-import { Link } from "@tanstack/react-router";
 import { Check, Lock } from "lucide-react";
 import { CATEGORY_ICON } from "../hud/categories.ts";
 import { useI18n } from "../i18n/I18nProvider.tsx";
+import { MakeYourOwnLink } from "./MakeYourOwnLink.tsx";
 
 type Props = {
   heading: string;
@@ -53,15 +53,7 @@ export function QuestPanel({ heading, quests, statuses, selectedId, onSelect }: 
           );
         })}
       </ul>
-      <Link
-        to="/new"
-        className="mt-auto block border border-white/20 border-l-[3px] border-l-pink-400 bg-ink-900/60 px-4 py-3 outline-none transition-colors hover:bg-ink-800 focus-visible:ring-2 focus-visible:ring-pink-400"
-      >
-        <span className="block text-sm text-white/70">{t("cta.question")}</span>
-        <span className="mt-0.5 block font-display text-xl font-bold uppercase tracking-wide">
-          {t("cta.action")}
-        </span>
-      </Link>
+      <MakeYourOwnLink className="mt-auto bg-ink-900/60" />
     </section>
   );
 }

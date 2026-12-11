@@ -16,7 +16,7 @@ import {
   ChevronDown,
   Crosshair,
   Flag,
-  List,
+  Funnel,
   type LucideIcon,
   Navigation,
   X,
@@ -252,7 +252,7 @@ function PlayView({ pack }: { pack: PackView }) {
     setFiltersOpen(false);
     void navigate({ search: (prev) => ({ ...prev, cat: cat ?? undefined }) });
   };
-  const FilterIcon: LucideIcon = category ? CATEGORY_ICON[category] : List;
+  const FilterIcon: LucideIcon = category ? CATEGORY_ICON[category] : Funnel;
 
   return (
     <HudShell
@@ -352,7 +352,7 @@ function PlayView({ pack }: { pack: PackView }) {
               <FilterIcon aria-hidden size={20} strokeWidth={2.1} />
               <ChevronDown aria-hidden size={14} />
             </button>
-            <ul className="flex min-w-0 gap-2 overflow-x-auto">
+            <ul className="fade-scroll-edges -mr-3 flex min-w-0 flex-1 gap-2 overflow-x-auto pr-3 [scrollbar-width:none]">
               {visible.map((quest) => (
                 <li key={quest.id}>
                   <button
